@@ -11,12 +11,12 @@ export type Board = Tile[][]; // board[c][r], r = 0 is the top row
 
 const isGem = (t: Tile): t is Tile & { kind: keyof typeof TUNING.gemMultiplier } => t.kind in TUNING.gemMultiplier;
 
-/** A new board, from `rows` (top row first) if given. */
-export function makeBoard(make: (board: Board) => Tile, rows?: string[]): Board {
+/** A new board, from `rows` (top row first) if given. Adventure's is SIZE × SIZE; Friends passes its own `size`. */
+export function makeBoard(make: (board: Board) => Tile, rows?: string[], size = { cols: SIZE, rows: SIZE }): Board {
   const board: Board = [];
-  for (let c = 0; c < SIZE; c++) {
+  for (let c = 0; c < size.cols; c++) {
     board.push([]);
-    for (let r = 0; r < SIZE; r++) {
+    for (let r = 0; r < size.rows; r++) {
       const t = make(board);
       if (rows) t.letter = rows[r][c] === 'Q' ? 'Qu' : rows[r][c];
       board[c].push(t);
@@ -119,7 +119,7 @@ export interface DamageOptions {
 }
 
 /** The damage a word does, and the working, e.g. "4 × 1.25 × 1.25 gem". */
-export function damageFor(tiles: Tile[], enemy: Enemy, { boost, turn = 1, difficulty = 'easy' }: DamageOptions = {}): { total: number; math: string } {
+export function damageFor(tiles: Tile[], enemy: Pick<Enemy, 'powers'>, { boost, turn = 1, difficulty = 'easy' }: DamageOptions = {}): { total: number; math: string } {
   const word = tiles.map((t) => t.letter.toLowerCase()).join('');
   const letters = tiles.reduce((sum, t) => sum + letterValue(t.letter, difficulty), 0);
   const length = lengthMultiplier(word.length);

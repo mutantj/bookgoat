@@ -9,6 +9,8 @@ export interface Tile {
   fresh?: boolean;
   /** Adventure: smashed into rubble by an enemy. It can't be used in a word until the Stone Hammer clears it. */
   rubble?: boolean;
+  /** Friends: the seat (0 or 1) whose word made this gem. Only that player gets its bonus. */
+  owner?: number;
 }
 
 export interface Pos {

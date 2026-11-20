@@ -34,6 +34,7 @@
             <button id="btn-board-blitz" class="btn btn-board" type="button" aria-label="Blitz leaderboard" title="Blitz leaderboard" hidden></button>
           </div>
           <button id="btn-adventure" class="btn btn-blitz" type="button" disabled>Adventure (preview)</button>
+          <button id="btn-friends" class="btn btn-blitz" type="button" disabled hidden>Friends (preview)</button>
         </div>
         <p id="splash-version" class="splash-version"></p>
       </div>
@@ -181,6 +182,58 @@
           <h2 id="adv-result-title"></h2>
           <div id="adv-result-text" class="adv-result-text"></div>
           <div class="card-actions"><button id="adv-result-go" class="btn btn-feed" type="button"></button></div>
+        </div>
+      </div>
+    </div>
+    <!-- Friends: two players on one phone, taking turns on one shared board. Styled by Adventure's CSS plus friends.css. -->
+    <div id="friends" class="adventure friends" hidden>
+      <header class="adv-top">
+        <div class="adv-top-row">
+          <div class="adv-title">
+            <span class="label">Hot seat</span>
+            <span class="adv-stage">Friends</span>
+          </div>
+          <span id="fr-turn" class="adv-chip"></span>
+          <button id="fr-menu-open" class="btn adv-home" type="button" aria-label="Menu" title="Menu"></button>
+        </div>
+        <div class="adv-health">
+          <div id="fr-bar-0" class="adv-bar adv-bar-hero fr-bar" data-seat="0">
+            <div class="adv-name-row"><span class="adv-name">Player 1</span><span id="fr-hp-text-0" class="adv-hp-text"></span></div>
+            <div class="adv-hp" aria-label="Player 1's health"><div id="fr-hp-0" class="adv-hp-fill"></div></div>
+          </div>
+          <div id="fr-bar-1" class="adv-bar adv-bar-foe fr-bar" data-seat="1">
+            <div class="adv-name-row"><span class="adv-name">Player 2</span><span id="fr-hp-text-1" class="adv-hp-text"></span></div>
+            <div class="adv-hp" aria-label="Player 2's health"><div id="fr-hp-1" class="adv-hp-fill"></div></div>
+          </div>
+        </div>
+      </header>
+
+      <section class="adv-arena">
+        <div id="fr-bubble" class="adv-bubble" aria-live="polite"></div>
+        <div class="adv-fighters">
+          <div id="fr-fighter-0" class="adv-fighter adv-hero fr-fighter" data-seat="0">
+            <div id="fr-goat-0" class="goat adv-sprite" aria-hidden="true"></div>
+          </div>
+          <div id="fr-fighter-1" class="adv-fighter adv-foe fr-fighter" data-seat="1">
+            <div id="fr-goat-1" class="goat adv-sprite" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <div id="fr-word-bar" class="adv-word-bar">
+        <div id="fr-word" class="adv-tray" aria-live="polite" aria-label="Your word"></div>
+        <span id="fr-damage" class="adv-damage"></span>
+      </div>
+      <div class="fr-play">
+        <div id="fr-board" class="adv-board" role="grid" aria-label="Letter board"></div>
+        <button id="fr-attack" class="btn btn-feed adv-attack" type="button" disabled>Attack!</button>
+      </div>
+
+      <div id="fr-card" class="overlay" hidden>
+        <div class="card" role="dialog" aria-modal="true" aria-labelledby="fr-card-title">
+          <h2 id="fr-card-title"></h2>
+          <p id="fr-card-text"></p>
+          <div id="fr-card-actions" class="adv-menu-actions"></div>
         </div>
       </div>
     </div>

@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => {
     define: {
       __APP_VERSION__: JSON.stringify(pkg.version),
       __FEATURE_ADVENTURE__: JSON.stringify(flag(env.VITE_FEATURE_ADVENTURE, true)),
+      __FEATURE_FRIENDS__: JSON.stringify(flag(env.VITE_FEATURE_FRIENDS, false)),
     },
     plugins: mode === 'single' ? [viteSingleFile()] : [],
     build: { outDir: mode === 'single' ? 'dist-single' : 'dist', chunkSizeWarningLimit: 4000 },

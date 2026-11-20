@@ -1,0 +1,93 @@
+/* Friends: Adventure's battle screen (adventure.css) with two goats, player colours and a wider board with no side panels. */
+.friends {
+  --p0: #ff9a3c; /* Player 1: orange */
+  --p1: #ff5fa8; /* Player 2: pink */
+  --cols: 5;
+  /* No side panels, so the tiles can use the width: the screen less its padding, the board's padding and the gaps. */
+  --s: max(40px, min(calc((min(100vw, 492px) - 44px - (var(--cols) - 1) * 6px) / var(--cols)), 72px, calc((100vh - 420px) / 4)));
+  --s: max(40px, min(calc((min(100vw, 492px) - 44px - (var(--cols) - 1) * 6px) / var(--cols)), 72px, calc((100svh - 420px) / 4)));
+}
+.friends .adv-board {
+  grid-template-columns: repeat(var(--cols), var(--s));
+}
+.fr-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.fr-play .adv-attack {
+  width: calc(var(--s) * var(--cols) + (var(--cols) - 1) * 6px + 12px);
+}
+
+/* Each player's colour: their health bar, and a glow under their goat while it's their turn. */
+.fr-bar[data-seat='0'] .adv-hp-fill {
+  background: var(--p0);
+}
+.fr-bar[data-seat='1'] .adv-hp-fill {
+  background: var(--p1);
+}
+.fr-bar .adv-name {
+  opacity: 0.6;
+}
+.fr-bar.fr-active .adv-name {
+  opacity: 1;
+}
+.fr-bar[data-seat='0'].fr-active .adv-name {
+  color: var(--p0);
+}
+.fr-bar[data-seat='1'].fr-active .adv-name {
+  color: var(--p1);
+}
+.fr-fighter::after {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -6px;
+  height: 12px;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.fr-fighter[data-seat='0']::after {
+  background: radial-gradient(closest-side, var(--p0), transparent);
+}
+.fr-fighter[data-seat='1']::after {
+  background: radial-gradient(closest-side, var(--p1), transparent);
+}
+.fr-fighter.fr-active::after {
+  opacity: 0.9;
+}
+/* The second goat faces the first, in different colours (--hue). `scale`, not `transform`, so her hop and sad tilt still work. */
+.fr-fighter[data-seat='1'] .adv-sprite svg {
+  scale: -1 1;
+}
+
+/* A gem's owner: a ring in their colour round the tile and a small dot in the bottom-left corner. */
+.friends .tile[data-owner] .tile-face {
+  outline: 3px solid var(--owner);
+  outline-offset: 1px;
+}
+.friends .tile[data-owner='0'] .tile-face {
+  --owner: var(--p0);
+}
+.friends .tile[data-owner='1'] .tile-face {
+  --owner: var(--p1);
+}
+.friends .tile[data-owner] .tile-face::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--s) * 0.1);
+  bottom: calc(var(--s) * 0.1);
+  width: calc(var(--s) * 0.16);
+  height: calc(var(--s) * 0.16);
+  border-radius: 50%;
+  background: var(--owner);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+/* The other player's gem is only a plain letter to you, so it loses its glow while it's your turn. */
+.friends .tile.fr-theirs .tile-face {
+  box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--gem) 70%, #000), inset 0 0 0 2px var(--gem);
+  filter: saturate(0.6);
+}

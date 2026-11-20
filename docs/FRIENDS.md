@@ -100,6 +100,8 @@ The client should still compute damage the same way, so the first version and th
 ## Steps
 
 1. **Hot-seat prototype, no server.** Two players on one phone, passing it back and forth, to tune health and damage and to build the shared battle screen. It's cheap, playable on day one, and everything after it reuses it.
+   - **Built:** `src/friends/` behind `__FEATURE_FRIENDS__` (off by default; `VITE_FEATURE_FRIENDS=on` turns it on). A 5×4 shared board, 60 health each, gems that only their maker gets the bonus from, a green gem for the second player to start, a "pass the phone" card between turns, and **Swap letters** in the menu for a stuck board. The match is saved after every word. The numbers are in `src/friends/tuning.ts`.
+   - **Not yet:** the battle screen is still separate from Adventure's. Friends has its own `friends.ts` and reuses Adventure's rules and CSS. Pulling a shared piece out of both can wait until the Friends layout settles. Artifacts come in step 4.
 2. **Server:** the tables, codes, tokens and endpoints, with tests. Run it locally with `npm run dev` in `server/`.
 3. **Online client:** the Friends screen (match list, New match, Join, the `#join=` link), playing a turn, refreshing when the screen opens, and the home badge.
 4. **Artifacts:** choose one when making or joining a match, show both players' choices, use them on your turn, and record them in the moves. This can be tried in the hot-seat version first.

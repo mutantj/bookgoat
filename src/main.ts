@@ -176,6 +176,13 @@ const PRAISE = [
   { min: 6, lines: [voiceLine(goodUrl, goodJaw), voiceLine(prettyGoodUrl, prettyGoodJaw)] },
 ];
 
+/** The goat on screen who says the praise: Classic's, Adventure's, or in Friends the one whose turn it is. */
+function speakingGoat(): HTMLElement {
+  if (!$('adventure').hidden) return $('adv-goat');
+  if (!$('friends').hidden) return document.querySelector<HTMLElement>('#friends .fr-active .goat') ?? $('fr-goat-0');
+  return $('goat');
+}
+
 /**
  * When the selection turns into a valid word (a different one from last time), play the word-power sound, higher for
  * longer words, and have Rapunzel praise a long one. A line still playing is never cut off: the new one is skipped.
@@ -186,7 +193,7 @@ function soundWord(valid: string) {
     const praise = PRAISE.find((p) => valid.length >= p.min);
     if (praise && !isSpeaking()) {
       const line = pick(praise.lines);
-      speak($('adventure').hidden ? $('goat') : $('adv-goat'), line.audio, line.jaw);
+      speak(speakingGoat(), line.audio, line.jaw);
     }
   }
   soundedWord = valid;
@@ -577,7 +584,7 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') hideOverlay();
     return;
   }
-  if (e.metaKey || e.ctrlKey || e.altKey || locked() || !$('splash').hidden || !$('adventure').hidden) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || locked() || !$('splash').hidden || !$('adventure').hidden || !$('friends').hidden) return;
   if (e.key === 'Enter') {
     e.preventDefault();
     submit();
@@ -865,7 +872,7 @@ $('splash').addEventListener('click', (e) => {
   welcome.play().catch(() => {});
 });
 
-const homeButtons = () => [$<HTMLButtonElement>('btn-start'), $<HTMLButtonElement>('btn-blitz'), $<HTMLButtonElement>('btn-adventure')];
+const homeButtons = () => ['btn-start', 'btn-blitz', 'btn-adventure', 'btn-friends'].map((id) => $<HTMLButtonElement>(id));
 
 // Let Rapunzel finish her greeting before showing the board, then run `then` once the home screen has gone.
 // `beforeFade` runs just as the home screen starts to fade, to put the next screen behind it.
@@ -925,6 +932,15 @@ if (FEATURES.adventure) {
   void import('./adventure/adventure').then(({ createAdventure }) => {
     const adventure = createAdventure({ home: showHome, tileSelected: playTileSelect, wordFormed: soundWord, gemSpawned: playGemSpawn, boardDropped: playBoardReset });
     $('btn-adventure').addEventListener('click', () => startFromSplash(undefined, () => adventure.open()));
+  });
+}
+
+$('btn-friends').hidden = !FEATURES.friends;
+// Friends is loaded the same way, only when its feature is on.
+if (FEATURES.friends) {
+  void import('./friends/friends').then(({ createFriends }) => {
+    const friends = createFriends({ home: showHome, tileSelected: playTileSelect, wordFormed: soundWord, gemSpawned: playGemSpawn, boardDropped: playBoardReset });
+    $('btn-friends').addEventListener('click', () => startFromSplash(undefined, () => friends.open()));
   });
 }
 

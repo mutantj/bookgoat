@@ -25,6 +25,7 @@ jobs:
         env:
           VITE_LEADERBOARD_URL: ${{ vars.VITE_LEADERBOARD_URL }}
           VITE_FEATURE_ADVENTURE: ${{ vars.VITE_FEATURE_ADVENTURE }}
+          VITE_FEATURE_FRIENDS: ${{ vars.VITE_FEATURE_FRIENDS }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

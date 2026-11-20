@@ -36,6 +36,7 @@ Run the type check, the tests and the build before saying a change is done.
 | `src/engine/` | Classic/Blitz rules with no UI: `board.ts` (staggered grid, refill), `game.ts` (turns, scoring, fire, gem blasts), `rules.ts` (all numbers), `dictionary.ts`, `rng.ts` |
 | `src/modes/` | `mode.ts` (the `GameMode` interface, the shared `dict`, `freshGame`), `classic.ts`, `blitz.ts` |
 | `src/adventure/` | Adventure, a separate mode with its own board rules: `adventure.ts` (screen), `rules.ts` (pick-any-tile board, damage), `tuning.ts` (numbers), `enemies.ts` (stages and enemies), `tutorial.ts`, `artifacts.ts`, `save.ts`, `adventure.css` |
+| `src/friends/` | Friends (hot-seat prototype, see `docs/FRIENDS.md`): `friends.ts` (screen), `rules.ts` (shared board, owned gems, turns), `tuning.ts` (numbers), `friends.css`. It reuses Adventure's board rules and CSS |
 | `src/ui/` | `goat.ts` (Rapunzel's SVG and moods), `sound.ts` (Web Audio effects with pitch), `voice.ts` + `jaw.ts` (jaw lip sync for voice lines), `storage.ts` (Classic saves, scores, leaderboard queue), `leaderboard.ts` (online boards with an offline queue) |
 | `src/features.ts`, `vite.config.ts` | feature flags as build-time constants |
 | `server/` | the Cloudflare Worker + D1 leaderboard service; see `server/README.md` |
@@ -43,8 +44,8 @@ Run the type check, the tests and the build before saying a change is done.
 | `public/` | app icons (Rapunzel's face) and `manifest.webmanifest`; rebuild the icons with `node scripts/make-icons.mjs` after changing her drawing (the PNG step is in that script's comment) |
 
 Notes:
-- **Feature flags:** `__FEATURE_ADVENTURE__` is set from `VITE_FEATURE_ADVENTURE` (`off`, `false`, `0` or `no` turn it off; the default is on). `main.ts` loads Adventure with a dynamic `import()` only when the flag is on, so a build without it contains none of its code or CSS. Keep it that way: no static imports of `src/adventure/` from shared code.
-- **Live site settings** are GitHub repository variables: `VITE_LEADERBOARD_URL` and `VITE_FEATURE_ADVENTURE`.
+- **Feature flags:** `__FEATURE_ADVENTURE__` is set from `VITE_FEATURE_ADVENTURE` (`off`, `false`, `0` or `no` turn it off; the default is on). `main.ts` loads Adventure with a dynamic `import()` only when the flag is on, so a build without it contains none of its code or CSS. Keep it that way: no static imports of `src/adventure/` from shared code. `__FEATURE_FRIENDS__` (from `VITE_FEATURE_FRIENDS`, default off) works the same way for `src/friends/`.
+- **Live site settings** are GitHub repository variables: `VITE_LEADERBOARD_URL`, `VITE_FEATURE_ADVENTURE` and `VITE_FEATURE_FRIENDS`.
 - **Board size:** `fitBoard` in `main.ts` sizes Classic tiles (`--s`) from a stable `100svh` probe, so mobile browser bars don't make the board jump. Adventure sizes its own `--s` in CSS.
 
 ## Code style
