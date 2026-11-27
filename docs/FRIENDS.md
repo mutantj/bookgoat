@@ -1,23 +1,23 @@
 # Friends mode: plan
 
-A new mode where you battle a friend instead of an enemy. It plays like Adventure, but the other goat is a real person, and you take turns whenever you each open the game. This is a plan, not a finished design: the numbers and some choices are open (see the end).
+A new mode where you battle a friend instead of an enemy. It plays like Adventure, but the other goat is a real person, and you each play your word for a round whenever you open the game. This is a plan, not a finished design: the numbers and some choices are open (see the end).
 
 ## How a match plays
 
 - **Starting:** tap **Friends → New match**. You get a 4-character code like `K7QM` and a link with the code in it. Send either to your friend.
 - **Joining:** your friend taps **Friends → Join** and types the code, or opens the link. The match starts.
 - **Names:** each player shows as 3 initials, the same as the leaderboard (with the same blocklist).
-- **Turns:** players take turns, one word each. Your word does damage to your friend's goat, then it's their turn. The first goat to reach 0 health loses. The player who started goes first.
-- **One shared board:** both players play on the same board, Adventure-style: pick any tiles, used tiles leave, and the columns drop. Every word you play also takes letters your friend might have wanted, and the refill decides what they get next, so part of the game is what you leave behind. Both players see the whole board all the time. The board might need to be bigger than Adventure's 4×4 for two players (5×4 is a candidate); the hot-seat prototype will tell.
-- **Damage:** the Adventure formula: letter values × length multiplier × gems. There are no enemy powers.
-- **Gems belong to their maker:** a word of 5+ letters leaves a gem, as in Adventure, and that gem is yours. It has a ring in your colour (the same tint as your goat). Only you get its bonus. Your friend can still use it, but only as a plain letter: they get no bonus, and your gem is gone. So every gem is a choice. Do you cash it in now, or save it for a bigger word and risk your friend breaking it? Breaking a gem costs them too, because they have to fit that letter into their word.
+- **Rounds:** each round, both players spell a word from the same board, and neither sees the other's until both are in. The word worth more points wins the round, and the other player loses the difference in health (HORSE for 8 against CAT for 3 takes 5). If the words are worth the same, nobody loses health. The same word can still do damage when one player's gem makes their copy worth more. The first goat to reach 0 health loses.
+- **One shared board:** a 4×4 board, Adventure-style: pick any tiles, and the columns drop. After a round, every tile either word used leaves (a tile both words used leaves once) and new ones drop in. Both players see the whole board all the time, so part of the game is guessing what your friend will go for.
+- **Points:** the Adventure damage formula: letter values × length multiplier × your own gems. There are no enemy powers. Each player starts with 20 health.
+- **Gems belong to their maker:** every word of 5+ letters leaves a gem among the new tiles, win or lose, and that gem is yours. Gems are made after the words are compared, so a new gem only counts from the next round. It has a ring in your colour (the same tint as your goat). Only you get its bonus. Your friend can still use it, but only as a plain letter: they get no bonus, and your gem is gone. So every gem is a choice. Do you cash it in now, or save it for a bigger word and risk your friend breaking it?
 - **Artifacts** (added in step 4, not in the first version): each player chooses one artifact when the match starts. The player who starts the match chooses when making it, and the friend chooses when joining. The choices come from Adventure's artifacts:
   - **Golden Troll Horn:** your next word does ×2 damage.
   - **Swamp Shield:** your friend's next word does 5 less damage to you.
-  - **Stone Hammer:** smash a tile on the board and get a new one, without using your turn. On the shared board it can also smash your friend's gem.
+  - **Stone Hammer:** smash a tile on the board and get a new one before you pick your word. On the shared board it can also smash your friend's gem.
 
   Each player sees both artifacts in the match. Using one works as in Adventure: tap it, then play. How they recharge in a match is an open question.
-- **What you see on your turn:** your friend's last word, where its tiles were on the board, and how much damage it did. Then the board as they left it.
+- **What you see after a round:** both words, their points, and who lost how much health. Online, you see this when you open the game after your friend has played their word.
 - **Finding your turn:** the Friends screen lists your matches, marked **Your turn**, **Waiting** or **Finished**. The home screen's Friends button shows a badge when a match is waiting on you. There are no push notifications; you can nudge a friend by sending the link again.
 - **Timeouts:** a code nobody joins expires after 3 days. A match with no move for 7 days ends, and the player who didn't move loses.
 - **Resigning:** you can resign from the match menu.
@@ -38,7 +38,7 @@ A new mode where you battle a friend instead of an enemy. It plays like Adventur
 
 Friends goes in the same Worker and D1 database as the leaderboard: one service, one deploy, and the game already knows its address (`VITE_LEADERBOARD_URL`).
 
-**A match is a seed plus a list of moves.** The shared board is rebuilt from the seed by replaying every move in order, both players' moves together, so the server never stores the board. The same goes for the game when it resumes, and a move can be checked by replaying it. Each gem on the rebuilt board records the seat that made it.
+**A match is a seed plus a list of moves.** The shared board is rebuilt from the seed by replaying every round in order, so the server never stores the board. The same goes for the game when it resumes, and a move can be checked by replaying it. Each gem on the rebuilt board records the seat that made it. **Rounds online:** a round needs both words before anything is shown, so the server keeps the first word hidden until the second one arrives, then settles the round. The `moves` table below keeps one row per word, and a round is settled when both of its rows are in.
 
 **Tables** (added to `server/schema.sql`):
 ```sql
@@ -46,7 +46,7 @@ CREATE TABLE matches (
   code TEXT PRIMARY KEY,             -- K7QM, while the match is open or running
   seed INTEGER NOT NULL,
   status TEXT NOT NULL,              -- waiting | playing | finished
-  turn INTEGER NOT NULL DEFAULT 0,   -- moves played so far; even = seat 1's turn
+  round INTEGER NOT NULL DEFAULT 0,  -- rounds settled so far
   p1_name TEXT NOT NULL, p1_token TEXT NOT NULL, p1_hp INTEGER NOT NULL,
   p2_name TEXT, p2_token TEXT, p2_hp INTEGER,
   p1_artifact TEXT, p2_artifact TEXT, -- from step 4: the artifact each player chose
@@ -56,12 +56,12 @@ CREATE TABLE matches (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE moves (
-  code TEXT NOT NULL, turn INTEGER NOT NULL, seat INTEGER NOT NULL,
+  code TEXT NOT NULL, round INTEGER NOT NULL, seat INTEGER NOT NULL,
   word TEXT NOT NULL, tiles TEXT NOT NULL,   -- JSON list of board positions used
   damage INTEGER NOT NULL,
-  used TEXT,                         -- from step 4: artifacts used this turn, e.g. the horn, or the hammer and its tile
+  used TEXT,                         -- from step 4: artifacts used this round, e.g. the horn, or the hammer and its tile
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  PRIMARY KEY (code, turn)
+  PRIMARY KEY (code, round, seat)    -- one word per player per round; hidden from the other until both are in
 );
 ```
 Finished matches move their code to an archive key (e.g. `K7QM-2611180915`), so the 4-character code can be used again.
@@ -73,13 +73,13 @@ Finished matches move their code to an archive key (e.g. `K7QM-2611180915`), so 
 | `POST /matches/:code/join` `{ name, token }` | Takes seat 2 and starts the match. From step 4 it also takes `artifact`. |
 | `POST /matches/:code` `{ token }` | The match and its moves, for a player in it. |
 | `POST /matches/mine` `{ token }` | Your matches, with whose turn it is (for the list and the badge). |
-| `POST /matches/:code/moves` `{ token, turn, word, tiles }` | Plays your word. `turn` must match the server's, so a double tap or a second device can't play twice. Returns the new state. |
+| `POST /matches/:code/moves` `{ token, round, word, tiles }` | Plays your word for this round. `round` must match the server's, and each player gets one word a round, so a double tap or a second device can't play twice. The second word in settles the round. Returns the new state. |
 | `POST /matches/:code/resign` `{ token }` | Resign. |
 
 These are POSTs so the token stays out of URLs and logs. Rate limits work like the score posts.
 
 **Checking moves**, in two steps:
-1. **First version:** the server checks the shape: it's your turn, the word is 3–16 letters, the tile positions are on the board, and the damage is under a cap. It trusts the damage the game sends. Good enough between friends.
+1. **First version:** the server checks the shape: you haven't played this round yet, the word is 3–16 letters, the tile positions are on the board, and the damage is under a cap. It trusts the damage the game sends. Good enough between friends.
 2. **Later:** the server replays the move. It rebuilds the board from the seed and all the earlier moves, checks the tiles spell the word and that the word is in the dictionary, and works out the damage itself. This needs the board, random and damage code shared with the Worker (it can import from `src/`). It also needs the word list in the Worker: about 1.7 MB, roughly 0.5 MB compressed, under the free plan's 3 MB limit.
 
 The client should still compute damage the same way, so the first version and the later one agree. Artifacts must be recorded in the moves too: the horn and shield change damage, and a hammer smash changes the board, so replaying a board needs every smash in order. Damage counts a gem's bonus only when the gem belongs to the player using it.
@@ -100,7 +100,7 @@ The client should still compute damage the same way, so the first version and th
 ## Steps
 
 1. **Hot-seat prototype, no server.** Two players on one phone, passing it back and forth, to tune health and damage and to build the shared battle screen. It's cheap, playable on day one, and everything after it reuses it.
-   - **Built:** `src/friends/` behind `__FEATURE_FRIENDS__` (off by default; `VITE_FEATURE_FRIENDS=on` turns it on). A 5×4 shared board, 60 health each, gems that only their maker gets the bonus from, a green gem for the second player to start, a "pass the phone" card between turns, and **Swap letters** in the menu for a stuck board. The match is saved after every word. The numbers are in `src/friends/tuning.ts`.
+   - **Built:** `src/friends/` behind `__FEATURE_FRIENDS__` (off by default; `VITE_FEATURE_FRIENDS=on` turns it on). A 4×4 shared board and 20 health each. Each round Player 1 picks a word and passes the phone, then Player 2 picks one; the higher score wins the difference. Gems are made after the comparison, and only their maker gets the bonus. **Swap letters** in the menu starts a round again with new letters, for a stuck board. The match is saved after every word. The numbers are in `src/friends/tuning.ts`.
    - **Not yet:** the battle screen is still separate from Adventure's. Friends has its own `friends.ts` and reuses Adventure's rules and CSS. Pulling a shared piece out of both can wait until the Friends layout settles. Artifacts come in step 4.
 2. **Server:** the tables, codes, tokens and endpoints, with tests. Run it locally with `npm run dev` in `server/`.
 3. **Online client:** the Friends screen (match list, New match, Join, the `#join=` link), playing a turn, refreshing when the screen opens, and the home badge.
@@ -114,9 +114,7 @@ The client should still compute damage the same way, so the first version and th
 - **How do artifacts recharge in a match?** Adventure's rules are per battle (the shield and hammer once a battle), and a match is one long battle. Options: once per match, or again every few turns.
 - **Can you change your artifact** for a rematch, or between matches only?
 
-- **Health and damage:** Adventure words do about 4–20 damage. With 60–80 health each, a match is about 6–10 words each. Is that the right length?
-- **One word per turn,** or let a turn hold 2–3 words so matches finish sooner?
-- **Going first matters more on a shared board:** the first player gets a fresh board and the second gets what's left. Should the second player start with a gem of their own on the board?
-- **Board size:** 4×4 or 5×4 for two players sharing it?
-- **If breaking gems feels too easy:** a gem could be locked for its first 2 turns (your friend can't use it at all), then usable as a plain letter. This is a fallback if the hot-seat prototype shows gems never survive. Locking gems for good was ruled out because they would clog the board.
+- **Health and damage:** a round's damage is the gap between two words, often 1–8, so 20 health is several rounds. Is that the right length?
+- **Ties:** a round where both words are worth the same does nothing. Should a tie do something, such as both players taking 1?
+- **If breaking gems feels too easy:** a gem could be locked for its first 2 rounds (your friend can't use it at all), then usable as a plain letter. This is a fallback if the hot-seat prototype shows gems never survive. Locking gems for good was ruled out because they would clog the board.
 - **What happens when the board hits a dead end?** Adventure leans new tiles toward vowels, so it's rare, but a "swap 3 tiles, skip your attack" move would cover it.

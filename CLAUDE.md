@@ -36,7 +36,7 @@ Run the type check, the tests and the build before saying a change is done.
 | `src/engine/` | Classic/Blitz rules with no UI: `board.ts` (staggered grid, refill), `game.ts` (turns, scoring, fire, gem blasts), `rules.ts` (all numbers), `dictionary.ts`, `rng.ts` |
 | `src/modes/` | `mode.ts` (the `GameMode` interface, the shared `dict`, `freshGame`), `classic.ts`, `blitz.ts` |
 | `src/adventure/` | Adventure, a separate mode with its own board rules: `adventure.ts` (screen), `rules.ts` (pick-any-tile board, damage), `tuning.ts` (numbers), `enemies.ts` (stages and enemies), `tutorial.ts`, `artifacts.ts`, `save.ts`, `adventure.css` |
-| `src/friends/` | Friends (hot-seat prototype, see `docs/FRIENDS.md`): `friends.ts` (screen), `rules.ts` (shared board, owned gems, turns), `tuning.ts` (numbers), `friends.css`. It reuses Adventure's board rules and CSS |
+| `src/friends/` | Friends (hot-seat prototype, see `docs/FRIENDS.md`): `friends.ts` (screen), `rules.ts` (shared board, owned gems, rounds where both players spell a word), `tuning.ts` (numbers), `friends.css`. It reuses Adventure's board rules and CSS |
 | `src/ui/` | `goat.ts` (Rapunzel's SVG and moods), `sound.ts` (Web Audio effects with pitch), `voice.ts` + `jaw.ts` (jaw lip sync for voice lines), `storage.ts` (Classic saves, scores, leaderboard queue), `leaderboard.ts` (online boards with an offline queue) |
 | `src/features.ts`, `vite.config.ts` | feature flags as build-time constants |
 | `server/` | the Cloudflare Worker + D1 leaderboard service; see `server/README.md` |

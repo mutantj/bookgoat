@@ -1,7 +1,8 @@
-// Friends, hot-seat version: two players on one phone take turns on one shared board, passing the phone between
-// words. Each word hurts the other player's goat; the first goat out of health loses. The board works like Adventure's
-// (pick any tiles; used tiles leave and the columns drop), and a long word leaves a gem only its player gets the bonus
-// from. Rules are in rules.ts, numbers in tuning.ts. The match is saved after every word, so it carries on later.
+// Friends, hot-seat version: two players on one phone share one board. Each round Player 1 picks a word, passes the
+// phone, and Player 2 picks one from the same board without seeing it. The word worth more points wins, and the other
+// goat loses the difference; the first goat out of health loses. The board works like Adventure's (pick any tiles;
+// used tiles leave and the columns drop), and a long word leaves a gem only its player gets the bonus from.
+// Rules are in rules.ts, numbers in tuning.ts. The match is saved after every word, so it carries on later.
 import '../adventure/adventure.css';
 import './friends.css';
 import gearSvg from '../../art/gear.svg?raw';
@@ -11,7 +12,7 @@ import { dict } from '../modes/mode';
 import { Goat } from '../ui/goat';
 import { num } from '../adventure/rules';
 import { TUNING, letterValue } from '../adventure/tuning';
-import { damageFor, newMatch, other, ownGem, playWord, swapLetters, tileForLetter, type Match, type Seat } from './rules';
+import { damageFor, lockIn, newMatch, other, ownGem, swapLetters, tileForLetter, type Match, type RoundResult, type Seat } from './rules';
 import { FRIENDS } from './tuning';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -137,7 +138,7 @@ export function createFriends(host: FriendsHost) {
     if (isWord()) {
       const d = damage();
       const breaks = selection.some((p) => at(p).kind !== 'normal' && !ownGem(at(p), match.seat));
-      dmgEl.innerHTML = `<span class="adv-math">${d.math}${breaks ? ', breaks their gem' : ''}</span> <b>⚔ ${d.total}</b>`;
+      dmgEl.innerHTML = `<span class="adv-math">${d.math}${breaks ? ', breaks their gem' : ''}</span> <b>= ${d.total} points</b>`;
     } else if (w.length && w.length < TUNING.minWordLength) dmgEl.textContent = `${TUNING.minWordLength}+ letters`;
     else dmgEl.textContent = w ? 'Not a word' : 'Tap letters to spell a word';
     $<HTMLButtonElement>('fr-attack').disabled = busy || !isWord() || match.winner !== undefined;
@@ -177,7 +178,7 @@ export function createFriends(host: FriendsHost) {
       goats[s].setWorried(hp > 0 && hp <= FRIENDS.hp * 0.3);
     }
     screen.dataset.seat = String(match.seat);
-    $('fr-turn').textContent = match.winner !== undefined ? 'Game over' : `${NAMES[match.seat]}'s turn`;
+    $('fr-turn').textContent = match.winner !== undefined ? 'Game over' : `Round ${match.round + 1} · ${NAMES[match.seat]}`;
   }
 
   function pop(seat: Seat, text: string) {
@@ -195,47 +196,74 @@ export function createFriends(host: FriendsHost) {
     el.classList.add('hurt');
   }
 
-  /** What the player whose turn it is hears: the last word played, then that it's their go. */
-  function turnLine() {
-    const l = match.last;
-    const go = `${NAMES[match.seat]}, your turn.`;
-    if (!l) return go;
-    return `${NAMES[l.seat]} played ${l.word.toUpperCase()} for ${l.damage}${l.gem ? ` and made a ${l.gem} gem` : ''}. ${go}`;
+  /** What the player picking now hears. */
+  const pickLine = () =>
+    match.seat === 0 ? `${NAMES[0]}, pick your word. ${NAMES[1]}, no peeking!` : `${NAMES[1]}, pick your word. ${NAMES[0]} has picked theirs.`;
+
+  /** A round in one line: both words and their points. */
+  const versus = (r: RoundResult) => `${r.words[0].toUpperCase()} ${r.points[0]} vs ${r.words[1].toUpperCase()} ${r.points[1]}`;
+
+  /** What happened: who lost how much health, or why nobody did. */
+  function outcome(r: RoundResult) {
+    if (r.hurt !== null) return `${NAMES[other(r.hurt)]} wins the round: ${NAMES[r.hurt]} loses ${r.damage}.`;
+    return r.words[0] === r.words[1] ? 'Same word! No damage.' : 'Even! No damage.';
   }
 
-  async function attack() {
+  /** Lock in the word being picked. After Player 1 the phone passes; after Player 2 the round plays out. */
+  async function lockInWord() {
     if (busy || !isWord() || match.winner !== undefined) return;
     busy = true;
     const seat = match.seat;
-    const foe = other(seat);
-    const w = word();
     const used = selection;
     $<HTMLButtonElement>('fr-attack').disabled = true;
     goats[seat].react('chew');
-    const fighter = $(`fr-fighter-${seat}`);
-    fighter.classList.add('lunge');
-    await wait(220);
-    fighter.classList.remove('lunge');
-
-    const { damage: dealt, created, gem } = playWord(match, used);
+    const round = lockIn(match, used);
     selection = [];
     store(match);
-    hurt(foe);
-    pop(foe, `−${dealt}`);
-    if (gem) host.gemSpawned(gem.kind);
-    say(`${w.toUpperCase()}! ${dealt} damage${gem ? `, and a ${gem.kind} gem for ${NAMES[seat]}` : ''}.`);
+    if (!round) {
+      busy = false;
+      renderStatus();
+      renderSelection();
+      say(pickLine());
+      card(`${NAMES[1]}'s turn`, `${NAMES[0]} has picked a word. Pass the phone to ${NAMES[1]}. No peeking!`, [{ label: "I'm ready", run: closeCard }]);
+      return;
+    }
+
+    const { result: r, created } = round;
+    say(versus(r));
+    renderSelection();
+    await wait(700);
+    if (r.hurt !== null) {
+      const winner = $(`fr-fighter-${other(r.hurt)}`);
+      winner.classList.add('lunge');
+      await wait(220);
+      winner.classList.remove('lunge');
+      hurt(r.hurt);
+      pop(r.hurt, `−${r.damage}`);
+    }
+    say(`${versus(r)}. ${outcome(r)}`);
+    for (const g of r.gems) if (g) host.gemSpawned(g);
     renderStatus();
     renderBoard(new Set(created.map((t) => t.id)));
+    host.boardDropped();
     await wait(900);
     busy = false;
     if (match.winner !== undefined) return finish();
-    handOver();
+    roundCard(r);
   }
 
-  /** Pass the phone: a card saying whose turn it is, so the next player is ready before the board is theirs. */
-  function handOver() {
-    renderSelection();
-    card(`${NAMES[match.seat]}'s turn`, turnLine(), [{ label: "I'm ready", run: closeCard }]);
+  /** After a round: both words, who lost health, and any new gems. Then Player 1 picks again. */
+  function roundCard(r: RoundResult) {
+    const gems = r.gems.flatMap((g, s) => (g ? [`${NAMES[s]} made a ${g} gem.`] : [])).join(' ');
+    card(`Round ${match.round}`, `${versus(r)}. ${outcome(r)}${gems ? ` ${gems}` : ''}`, [
+      {
+        label: 'Next round',
+        run: () => {
+          closeCard();
+          say(pickLine());
+        },
+      },
+    ]);
   }
 
   function finish() {
@@ -246,7 +274,7 @@ export function createFriends(host: FriendsHost) {
     renderSelection();
     window.setTimeout(
       () =>
-        card(`${NAMES[w]} wins!`, `${NAMES[other(w)]} is out of health. The last word was ${match.last!.word.toUpperCase()}, for ${match.last!.damage}.`, [
+        card(`${NAMES[w]} wins!`, `${NAMES[other(w)]} is out of health. Last round: ${versus(match.last!)}.`, [
           { label: 'Go home', run: goHome },
           { label: 'New match', run: start },
         ]),
@@ -260,7 +288,7 @@ export function createFriends(host: FriendsHost) {
     match = newMatch(seed());
     store(match);
     show();
-    say(turnLine());
+    say(pickLine());
   }
 
   /** Draw the match as it stands. */
@@ -303,13 +331,13 @@ export function createFriends(host: FriendsHost) {
   function openMenu() {
     if (busy) return;
     const playing = match.winner === undefined;
-    card('Menu', playing ? `${NAMES[match.seat]}'s turn. ${NAMES[0]} ${match.hp[0]}, ${NAMES[1]} ${match.hp[1]}.` : 'This match is over.', [
+    card('Menu', playing ? `Round ${match.round + 1}. ${NAMES[0]} ${match.hp[0]}, ${NAMES[1]} ${match.hp[1]}.` : 'This match is over.', [
       ...(playing
         ? [
             {
               label: 'Swap letters',
               run: () =>
-                card('Swap letters?', `Every letter that isn't a gem gets replaced, and ${NAMES[match.seat]} skips this turn.`, [
+                card('Swap letters?', "Every letter that isn't a gem gets replaced, and this round starts again with no damage.", [
                   { label: 'Cancel', run: openMenu },
                   { label: 'Swap and skip', run: swap },
                 ]),
@@ -330,25 +358,24 @@ export function createFriends(host: FriendsHost) {
   }
 
   function swap() {
-    closeCard();
-    const skipped = match.seat;
+    const swapped = NAMES[match.seat];
     selection = [];
     const created = swapLetters(match);
     store(match);
     renderStatus();
     renderBoard(new Set(created.map((t) => t.id)));
     host.boardDropped();
-    say(`${NAMES[skipped]} swapped the letters. ${NAMES[match.seat]}, your turn.`);
-    card(`${NAMES[match.seat]}'s turn`, `${NAMES[skipped]} swapped the letters and skipped a turn.`, [{ label: "I'm ready", run: closeCard }]);
+    say(pickLine());
+    card('New letters', `${swapped} swapped the letters. The round starts again: ${NAMES[0]} picks first.`, [{ label: "I'm ready", run: closeCard }]);
   }
 
-  $('fr-attack').addEventListener('click', () => void attack());
+  $('fr-attack').addEventListener('click', () => void lockInWord());
   $('fr-menu-open').innerHTML = inlineSvg(gearSvg);
   $('fr-menu-open').addEventListener('click', openMenu);
   window.addEventListener('keydown', (e) => {
     if (screen.hidden || busy) return;
     if (!$('fr-card').hidden) return void (e.key === 'Escape' && closeCard());
-    if (e.key === 'Enter') void attack();
+    if (e.key === 'Enter') void lockInWord();
     else if (e.key === 'Escape') {
       selection = [];
       renderSelection();
@@ -372,8 +399,10 @@ export function createFriends(host: FriendsHost) {
       if (saved) {
         match = saved;
         show();
-        say(match.winner !== undefined ? `${NAMES[match.winner]} won this one.` : turnLine());
+        say(match.winner !== undefined ? `${NAMES[match.winner]} won this one.` : pickLine());
         if (match.winner !== undefined) finish();
+        // Coming back while Player 2 still has to pick: pass the phone again before showing the board.
+        else if (match.seat === 1) card(`${NAMES[1]}'s turn`, `${NAMES[0]} has picked a word. No peeking!`, [{ label: "I'm ready", run: closeCard }]);
       } else start();
     },
     isOpen: () => !screen.hidden,
