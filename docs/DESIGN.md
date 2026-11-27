@@ -65,7 +65,8 @@ Rapunzel fights enemies above a 4×4 board, on one portrait screen.
 |---|---|---|---|---|
 | The Tower Road | Tutorial | 30/30 | Hay Dummy (30), Moss Troll (24), Frost Troll (30), Ember Troll (38) | wins the Golden Troll Horn |
 | The Murky Swamp | Chapter 1 | whatever the Tower Road left her | Mire Toad (40), Bog Lurker (52), Swamp Hag (66) | wins the Swamp Shield |
-| The Stone Pass | Chapter 2 | whatever the swamp left her | Pebble Golem (50), Boulder Brute (62), Stone Giant (80) | wins the Stone Hammer; Play again replays the pass at full health |
+| The Stone Pass | Chapter 2 | whatever the swamp left her | Pebble Golem (50), Boulder Brute (62), Stone Giant (80) | wins the Stone Hammer |
+| The Troll King's Lair | Final battle | 30/30 | Troll King (100), the boss | wins the adventure; Play again replays the boss at full health |
 
 - **Tutorial:** the Hay Dummy is a scripted lesson (`tutorial.ts`) with a fixed board and fixed refills: spell CAT, HORSE, then GOAT using the gem, then any word. The dummy can't drop below 1 health until the steps are done. **Skip tutorial** jumps to the first troll.
 - Each enemy has powers that change damage or hits, e.g. "words with an S do 2 less damage" or "every third hit does double". The powers are listed in the notes panel.
@@ -73,7 +74,9 @@ Rapunzel fights enemies above a 4×4 board, on one portrait screen.
 - **Shield** (the Swamp Hag): up for Rapunzel's first word and every third word after; that word does 5 less damage. While it's up the enemy glows pale blue and the notes panel says "up now"; the damage line under the word names it.
 - **Smash** (the Stone Giant's Bash): every second hit also smashes a random tile, gems included, into **rubble** (`art/rubble.svg`): grey stone with no letter that can't be used in a word or typed. Rubble falls with its column, and only the Stone Hammer clears it. At most 6 rubble tiles at once. A new battle starts with a fresh board.
 - A power can **mark** the letters it affects (`marks` on the power), shown on the board and in the word bar. A **hex** is light red with a small ✶ (the Swamp Hag hexes E). **Frost** is icy teal with a ❄ (the Frost Troll freezes S); its teal is kept clear of the sapphire and diamond gem blues. A gem is never placed on a marked letter.
-- Each stage has its own scenery (`data-biome` on the screen: `mountain`, `swamp` or `peaks`). A stage with `carryHp` starts Rapunzel with the health she ended the previous stage on.
+- Each stage has its own scenery (`data-biome` on the screen: `mountain`, `swamp`, `peaks` or `lair`). A stage with `carryHp` starts Rapunzel with the health she ended the previous stage on.
+- **The final boss:** the Troll King (`art/trollking.svg`, a placeholder) has one power from the last enemy of each chapter: the Ember Troll's Thick skin (hexed O), the Swamp Hag's Shield and the Stone Giant's Bash. Whenever his fight starts fresh (arriving, a retry, Restart chapter, Play again), an **A boss approaches!** card shows him with his taunt and every power; resuming a fight under way skips it. The battle chip says "Boss", and his lair has its own dark purple scenery (`lair`).
+- **Best word:** each chapter's cleared card shows the chapter's best word, and the final **The adventure is won!** card the best word of the whole game. "Best" is the most damage done (horn and enemy powers included; the tutorial dummy doesn't count, and a tie keeps the earlier word). The word is drawn as the tiles that were played, gems in their colours, with a small icon for each artifact that boosted it (the horn), and its damage. A retry forgets words from the lost fight, and Restart chapter those from the chapter; both are saved with the run.
 - Clearing a stage that awards an artifact shows the cleared card, then an **Artifact discovered!** card: the artifact drawn large, its name, its power and how it charges.
 
 **Artifacts (`artifacts.ts`, numbers in `tuning.ts`):**
@@ -84,7 +87,7 @@ Rapunzel fights enemies above a 4×4 board, on one portrait screen.
 - **Stone Hammer** (Stone Pass): tap it, then a tile, and the tile breaks; its column drops and a new tile falls in. It doesn't use a turn and won't break gems. Charged at the start of every battle.
 - The old consumable power-ups (apple, hay bale, braid) were removed in favour of artifacts.
 
-**Menu:** the gear button in the top bar opens a menu: **Restart chapter** (back to the first battle of the current stage, with the health and artifacts she arrived with; an artifact won by clearing that stage, when replaying it, is taken away until she clears it again), **Restart game** (back to the Tower Road tutorial, losing all progress and artifacts), **Go home** and **Keep playing**. Both restarts ask for confirmation.
+**Menu:** the gear button in the top bar opens a menu: **Restart chapter** (back to the first battle of the current stage, with the health and artifacts she arrived with; an artifact won by clearing that stage, when replaying it, is taken away until she clears it again), **Restart game** (back to the Tower Road tutorial, losing all progress and artifacts), **Go home** and **Keep playing**. Both restarts ask for confirmation. On the dev server only (`npm run dev`, never in a build), the menu also has **Skip to boss (debug)**: the final boss at full health with all three artifacts, charged.
 
 **Saving (`save.ts`):** the run is saved after every turn: the stage, battle, health, board, tutorial step and artifacts. Reopening Adventure carries on. Closing on a victory card resumes at the next battle, and closing after a loss resumes at the start of the lost battle.
 
@@ -112,6 +115,6 @@ Voice lines move Rapunzel's jaw with the sound. `npm run lipsync` (`scripts/make
 
 ## Ideas not built yet
 
-- Real enemy art (the stone people especially look alike: grey doesn't tint well), and more stages after the Stone Pass.
+- Real enemy art (the stone people especially look alike: grey doesn't tint well), a real drawing for the Troll King, and more chapters before the boss.
 - Server-side score checking, and daily boards (scores are already stored per board id, so a daily board is just a new id).
 - Whether "Play again" after the Tower Road should skip the dummy once the horn is owned.

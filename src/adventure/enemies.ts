@@ -5,6 +5,7 @@ import dummySvg from '../../art/haydummy.svg?raw';
 import bogSvg from '../../art/bogbeast.svg?raw';
 import emberSvg from '../../art/embertroll.svg?raw';
 import stoneSvg from '../../art/stonefolk.svg?raw';
+import kingSvg from '../../art/trollking.svg?raw';
 import type { ArtifactId } from './artifacts';
 import { DIFFICULTY, TUNING, enemyTuning, type Cut, type Difficulty, type EnemyKey, type PowerTuning } from './tuning';
 
@@ -54,6 +55,8 @@ export interface Enemy {
   powers: EnemyPower[];
   /** The first battle walks through the mechanics step by step. */
   tutorial?: boolean;
+  /** The final boss: a card announces it and lists its powers before the fight. */
+  boss?: boolean;
 }
 
 export interface Stage {
@@ -61,7 +64,7 @@ export interface Stage {
   /** Shown above the name in the top bar. */
   label: string;
   /** Sets the arena's scenery (see adventure.css). */
-  biome: 'mountain' | 'swamp' | 'peaks';
+  biome: 'mountain' | 'swamp' | 'peaks' | 'lair';
   /** Rapunzel's health at the start of the stage, if not full. Health carries from one battle to the next. */
   startHp?: number;
   /** Arrive with the health the previous stage left her, instead of `startHp`. */
@@ -208,6 +211,16 @@ const STONE_PASS: EnemyLook[] = [
   },
 ];
 
+const FINAL: EnemyLook[] = [
+  {
+    name: 'Troll King',
+    key: 'trollKing',
+    art: kingSvg,
+    boss: true,
+    taunt: "So you're the goat who beat my trolls, my hag and my giant. Kneel!",
+  },
+];
+
 /** The stages with their enemies' numbers and powers for a difficulty. */
 export function stagesFor(difficulty: Difficulty): Stage[] {
   const build = (looks: EnemyLook[]): Enemy[] =>
@@ -220,6 +233,8 @@ export function stagesFor(difficulty: Difficulty): Stage[] {
     { name: 'The Tower Road', label: DIFFICULTY[difficulty].tutorial ? 'Tutorial' : 'Prologue', biome: 'mountain', reward: 'goldenHorn', enemies: build(TOWER_ROAD) },
     { name: 'The Murky Swamp', label: 'Chapter 1', biome: 'swamp', carryHp: true, reward: 'shield', enemies: build(SWAMP) },
     { name: 'The Stone Pass', label: 'Chapter 2', biome: 'peaks', carryHp: true, reward: 'hammer', enemies: build(STONE_PASS) },
+    // The final boss, after the Stone Pass. She arrives rested, with full health.
+    { name: "The Troll King's Lair", label: 'Final battle', biome: 'lair', enemies: build(FINAL) },
   ];
 }
 

@@ -1,5 +1,5 @@
 // Adventure's saved state on this device: the run in progress, and the artifacts Rapunzel keeps between runs.
-import type { Board, PlacedGem } from './rules';
+import type { Bests, Board, PlacedGem } from './rules';
 import type { ArtifactId, OwnedArtifact } from './artifacts';
 import type { Difficulty } from './tuning';
 
@@ -22,6 +22,9 @@ export interface RunSave {
   /** Gems carried into this battle and into the stage (Medium and Hard), for a retry and Restart chapter. */
   startGems?: PlacedGem[];
   chapterGems?: PlacedGem[];
+  /** The best words when this battle and this stage began, for a retry and Restart chapter (missing in older saves). */
+  startBests?: Bests;
+  chapterBests?: Bests;
   /** The battle as it stands, if it's under way. Without it, the battle starts fresh. */
   live?: {
     heroHp: number;
@@ -32,6 +35,8 @@ export interface RunSave {
     refills: string[];
     /** The artifacts switched on (older saves kept one, or null). */
     armed: ArtifactId[] | ArtifactId | null;
+    /** The best words so far (missing in older saves). */
+    bests?: Bests;
   };
 }
 

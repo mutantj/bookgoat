@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Tile } from '../engine/board';
 import { dict } from '../modes/mode';
 import { STAGES, buildPower } from './enemies';
-import { damageFor, gemTile, gemsOn, makeBoard, placeGems, refill, smashTile, tilesFor, type Board } from './rules';
+import { better, damageFor, gemTile, gemsOn, makeBoard, placeGems, refill, smashTile, tilesFor, type Board } from './rules';
 import { TUTORIAL, TUTORIAL_BOARD, TUTORIAL_REFILLS } from './tutorial';
 import { DIFFICULTY, TUNING, gemForLength, lengthMultiplier, letterValue } from './tuning';
 import { ARTIFACTS, chargeAfterWord, chargeForBattle, isReady, shieldBlock, type OwnedArtifact } from './artifacts';
@@ -166,14 +166,31 @@ describe('shield and hammer', () => {
 });
 
 describe('stages', () => {
-  it('the Tower Road gives the horn, the swamp the shield and the Stone Pass the hammer', () => {
-    expect(STAGES.map((st) => st.reward)).toEqual(['goldenHorn', 'shield', 'hammer']);
+  it('the Tower Road gives the horn, the swamp the shield and the Stone Pass the hammer; the final boss gives nothing', () => {
+    expect(STAGES.map((st) => st.reward)).toEqual(['goldenHorn', 'shield', 'hammer', undefined]);
+  });
+  it('Rapunzel faces the final boss with full health', () => {
+    const last = STAGES[STAGES.length - 1];
+    expect(last.carryHp).toBeFalsy();
+    expect(last.startHp).toBeUndefined();
   });
   it('Rapunzel arrives at the swamp and the Stone Pass with the health the stage before left her', () => {
     expect(STAGES[1].carryHp).toBe(true);
     expect(STAGES[1].startHp).toBeUndefined();
     expect(STAGES[2].carryHp).toBe(true);
     expect(STAGES[2].enemies).toHaveLength(3);
+  });
+});
+
+describe('best word', () => {
+  const played = (damage: number) => ({ tiles: [{ letter: 'G', kind: 'normal' as const }], damage, artifacts: [] });
+  it('keeps the word that did more damage, and the earlier one on a tie', () => {
+    const first = played(10);
+    expect(better(undefined, first)).toBe(first);
+    expect(better(first, played(9))).toBe(first);
+    expect(better(first, played(10))).toBe(first);
+    const big = played(11);
+    expect(better(first, big)).toBe(big);
   });
 });
 

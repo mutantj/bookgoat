@@ -98,6 +98,16 @@ export const TUNING = {
         { name: 'Bash', kind: 'smash', every: 2, max: 6 },
       ],
     },
+    // The final battle: one power from the last enemy of each chapter (the Ember Troll, the Swamp Hag, the Stone Giant).
+    trollKing: {
+      hp: 100,
+      hit: 10,
+      powers: [
+        { name: 'Thick skin', kind: 'letter', letter: 'O', less: 2 },
+        { name: 'Shield', kind: 'shield', every: 3, less: 5 },
+        { name: 'Bash', kind: 'smash', every: 2, max: 6 },
+      ],
+    },
   } satisfies Record<string, EnemyTuning>,
 
   /** How many artifacts Rapunzel can carry. Empty slots show beside the board. */

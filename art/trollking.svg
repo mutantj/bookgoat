@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Placeholder final boss: the Troll King, facing left. A big troll with the Ember Troll's gold horns, a crown,
+     a mossy swamp cloak and stone fists, so he reads as all three chapters. Not tinted. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 116">
+  <ellipse cx="62" cy="110" rx="48" ry="5" fill="#000" opacity="0.3"/>
+  <!-- Swamp-moss cloak behind him -->
+  <path d="M16 104 C10 80 14 56 26 42 L98 42 C110 56 114 80 108 104 Z" fill="#3f5f3a" stroke="#22361f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M16 104 l6 -8 l5 8 l6 -9 l5 9 M90 104 l6 -9 l5 9 l6 -8" fill="none" stroke="#22361f" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Gold horns -->
+  <path d="M36 36 C24 30 18 18 22 6 C28 16 36 22 46 26 Z" fill="#e8b93a" stroke="#7a5a12" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M88 36 C100 30 106 18 102 6 C96 16 88 22 78 26 Z" fill="#e8b93a" stroke="#7a5a12" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Body -->
+  <path d="M62 22 C94 22 104 48 102 74 C100 98 86 106 62 106 C38 106 24 98 22 74 C20 48 30 22 62 22 Z" fill="#6e8f4e" stroke="#33461f" stroke-width="3"/>
+  <ellipse cx="62" cy="84" rx="26" ry="18" fill="#9dbb78" opacity="0.55"/>
+  <!-- Crown -->
+  <path d="M40 26 L42 8 L51 18 L62 4 L73 18 L82 8 L84 26 Z" fill="#f2c94c" stroke="#7a5a12" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="62" cy="18" r="3.2" fill="#c0392b"/>
+  <circle cx="48" cy="21" r="2.2" fill="#2e86c1"/>
+  <circle cx="76" cy="21" r="2.2" fill="#2e86c1"/>
+  <!-- Angry brows and glowing eyes -->
+  <path d="M30 50 L50 57" stroke="#33461f" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M60 57 L80 50" stroke="#33461f" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="42" cy="64" r="8" fill="#fff2b0"/>
+  <circle cx="70" cy="64" r="8" fill="#fff2b0"/>
+  <circle cx="39" cy="65" r="3.5" fill="#8b1a1a"/>
+  <circle cx="67" cy="65" r="3.5" fill="#8b1a1a"/>
+  <!-- Grin with tusks -->
+  <path d="M32 82 Q52 98 76 82 Q54 90 32 82 Z" fill="#2b1a12" stroke="#2b1a12" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M38 83 l2 -8 l4 8 Z M66 83 l4 -8 l2 8 Z" fill="#fff8e0" stroke="#6b5a35" stroke-width="1"/>
+  <!-- Stone fists -->
+  <path d="M8 76 L14 64 L28 62 L34 72 L30 86 L14 88 Z" fill="#8f9aa8" stroke="#46505c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M90 72 L96 62 L110 64 L116 76 L110 88 L94 86 Z" fill="#8f9aa8" stroke="#46505c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M16 72 l10 -1 M14 80 l12 0 M98 72 l10 0 M98 80 l12 -1" stroke="#46505c" stroke-width="2" stroke-linecap="round"/>
+</svg>

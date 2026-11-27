@@ -13,6 +13,17 @@ describe('adventure stages', () => {
     expect(unlockedBefore(2)).not.toContain(STAGES[2].reward);
   });
 
+  it('ends with the Troll King, a boss with one power from the last enemy of each chapter', () => {
+    const last = STAGES[STAGES.length - 1];
+    expect(last.enemies).toHaveLength(1);
+    const king = last.enemies[0];
+    expect(king.boss).toBe(true);
+    const chapterEnds = STAGES.slice(0, -1).map((st) => st.enemies[st.enemies.length - 1].powers.map((p) => p.name));
+    king.powers.forEach((p, i) => expect(chapterEnds[i]).toContain(p.name));
+    const hard = stagesFor('hard').at(-1)!.enemies[0];
+    expect(hard.hp).toBe(enemyTuning('trollKing', 'hard').hp);
+  });
+
   it('takes every enemy’s health, hit and powers from TUNING, in order', () => {
     const all = STAGES.flatMap((st) => st.enemies);
     const tuned = Object.values(TUNING.enemies);

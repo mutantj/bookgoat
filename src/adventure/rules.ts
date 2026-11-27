@@ -2,6 +2,8 @@
 // can use any tiles on the board in any order; the tiles you pick leave the board, and after an attack
 // the columns fall and new tiles drop in on top.
 import type { Pos, Tile } from '../engine/board';
+import type { TileKind } from '../engine/rules';
+import type { ArtifactId } from './artifacts';
 import type { Enemy } from './enemies';
 import { TUNING, lengthMultiplier, letterValue, type Difficulty } from './tuning';
 
@@ -142,3 +144,19 @@ export function damageFor(tiles: Tile[], enemy: Pick<Enemy, 'powers'>, { boost, 
 
 /** 6.25 → "6.25", 1.5 → "1.5", 2 → "2". */
 export const num = (n: number) => String(Math.round(n * 100) / 100);
+
+/** A word worth remembering: its tiles as they were played, the damage it did and the artifacts that boosted it. */
+export interface BestWord {
+  tiles: { letter: string; kind: TileKind }[];
+  damage: number;
+  artifacts: ArtifactId[];
+}
+
+/** The best word of the whole adventure and of the chapter being played, shown when a chapter or the game is won. */
+export interface Bests {
+  run?: BestWord;
+  chapter?: BestWord;
+}
+
+/** The better of two words: the one that did more damage, or the earlier one (`a`) on a tie. */
+export const better = (a: BestWord | undefined, b: BestWord): BestWord => (a && a.damage >= b.damage ? a : b);

@@ -12,7 +12,7 @@ import { dict } from '../modes/mode';
 import { Goat } from '../ui/goat';
 import { STAGES, firstBattle, stagesFor, unlockedBefore, type Enemy } from './enemies';
 import { TUTORIAL, TUTORIAL_BOARD, TUTORIAL_DONE, TUTORIAL_REFILLS, type TutorialStep } from './tutorial';
-import { SIZE, damageFor, gemTile, gemsOn, makeBoard, num, placeGems, refill, smashTile, tilesFor, type Board, type PlacedGem } from './rules';
+import { SIZE, better, damageFor, gemTile, gemsOn, makeBoard, num, placeGems, refill, smashTile, tilesFor, type BestWord, type Bests, type Board, type PlacedGem } from './rules';
 import { DIFFICULTY, TUNING, gemForLength, letterValue, type Difficulty } from './tuning';
 import { ARTIFACTS, chargeAfterWord, chargeForBattle, describe, fullCharge, isReady, shieldBlock, spec, type ArtifactId, type OwnedArtifact } from './artifacts';
 import { loadArtifacts, loadRun, saveArtifacts, saveRun } from './save';
@@ -61,6 +61,11 @@ export function createAdventure(host: AdventureHost) {
   /** Gems carried into this battle and into this stage (Medium and Hard), for a retry and Restart chapter. */
   let startGems: PlacedGem[] = [];
   let chapterGems: PlacedGem[] = [];
+  /** The best word of the adventure and of this chapter, and how they stood when this battle and this chapter began
+   * (a retry or Restart chapter forgets words played since). */
+  let bests: Bests = {};
+  let startBests: Bests = {};
+  let chapterBests: Bests = {};
   /** Index into TUTORIAL while the tutorial is running, otherwise -1. */
   let step = -1;
   let refills: string[] = [];
@@ -421,6 +426,11 @@ export function createAdventure(host: AdventureHost) {
     const used = selection;
     const w = word();
     const usedGem = used.some((p) => at(p).kind !== 'normal');
+    // Remember the word as it was played, if it's the best yet. The horn is the artifact that boosts a word.
+    if (!enemy().tutorial) {
+      const played: BestWord = { tiles: used.map((p) => ({ letter: at(p).letter, kind: at(p).kind })), damage: total, artifacts: armed.includes('goldenHorn') ? ['goldenHorn'] : [] };
+      bests = { run: better(bests.run, played), chapter: better(bests.chapter, played) };
+    }
     // Long words charge the horn; if it was switched on, this word spends it (and doesn't count toward recharging it).
     const hornOn = armed.includes('goldenHorn');
     artifacts = chargeAfterWord(artifacts, w.length);
@@ -553,7 +563,9 @@ export function createAdventure(host: AdventureHost) {
       startArtifacts,
       startGems,
       chapterGems,
-      live: { heroHp, enemyHp, enemyTurns, board, step, refills, armed },
+      startBests,
+      chapterBests,
+      live: { heroHp, enemyHp, enemyTurns, board, step, refills, armed, bests },
     });
   }
 
@@ -566,9 +578,9 @@ export function createAdventure(host: AdventureHost) {
     if (battle < enemies().length - 1) {
       // Health and artifacts (and on Medium and Hard, gems) carry from one battle to the next. Leaving the tutorial
       // dummy, she has full health.
-      const carry = { hp: e.tutorial ? TUNING.hero.hp : heroHp, artifacts, gems: carriedGems() };
+      const carry = { hp: e.tutorial ? TUNING.hero.hp : heroHp, artifacts, gems: carriedGems(), bests };
       saveArtifacts(artifacts);
-      saveRun({ stage, difficulty, battle: battle + 1, startHp: carry.hp, chapterHp, chapterArtifacts, startArtifacts: artifacts, startGems: carry.gems, chapterGems });
+      saveRun({ stage, difficulty, battle: battle + 1, startHp: carry.hp, chapterHp, chapterArtifacts, startArtifacts: artifacts, startGems: carry.gems, chapterGems, startBests: bests, chapterBests });
       const text = e.tutorial ? 'Time for a real fight.' : `The ${e.name} slinks away. Rapunzel goes on with ${heroHp}/${TUNING.hero.hp} health.`;
       window.setTimeout(() => showResult(e.tutorial ? 'Tutorial done!' : 'Victory!', text, 'Next battle', () => startBattle(stage, battle + 1, carry)), 700);
       return;
@@ -585,10 +597,15 @@ export function createAdventure(host: AdventureHost) {
     const hp = onward && next.carryHp ? heroHp : (next.startHp ?? TUNING.hero.hp);
     saveArtifacts(artifacts);
     const gems = onward ? carriedGems() : []; // Play again starts the last stage fresh
-    saveRun({ stage: to, difficulty, battle: 0, startHp: hp, chapterHp: hp, chapterArtifacts: artifacts, startArtifacts: artifacts, startGems: gems, chapterGems: gems });
-    const go = () => startBattle(to, 0, { hp, artifacts, gems });
+    // The next chapter starts with no best word of its own; the adventure's best carries on.
+    const nextBests: Bests = { run: bests.run };
+    saveRun({ stage: to, difficulty, battle: 0, startHp: hp, chapterHp: hp, chapterArtifacts: artifacts, startArtifacts: artifacts, startGems: gems, chapterGems: gems, startBests: nextBests, chapterBests: nextBests });
+    const go = () => startBattle(to, 0, { hp, artifacts, gems, bests: nextBests });
     const action = onward ? 'Onward' : 'Play again';
-    const cleared = `Rapunzel made it through ${here.name}.${onward ? ` Next: ${next.name}.` : ''}`;
+    const final = !onward;
+    const cleared = final
+      ? `<p>Rapunzel beat the ${e.name} and made it through the mountains!</p>${bestWordHtml('Best word of the adventure', bests.run)}`
+      : `<p>Rapunzel made it through ${here.name}. Next: ${next.name}.</p>${bestWordHtml('Best word of the chapter', bests.chapter)}`;
     const discovered = () => {
       const info = ARTIFACTS[reward!];
       showResult(
@@ -599,7 +616,8 @@ export function createAdventure(host: AdventureHost) {
         info.icon,
       );
     };
-    window.setTimeout(() => showResult(`${here.name} cleared!`, cleared, isNew ? 'Continue' : action, isNew ? discovered : go), 700);
+    const title = final ? 'The adventure is won!' : `${here.name} cleared!`;
+    window.setTimeout(() => showResult(title, cleared, isNew ? 'Continue' : action, isNew ? discovered : go), 700);
   }
 
   function lose() {
@@ -607,8 +625,8 @@ export function createAdventure(host: AdventureHost) {
     say('Ow… I need a nap.');
     // Coming back after closing the game also starts this battle again.
     saveArtifacts(startArtifacts);
-    saveRun({ stage, difficulty, battle, startHp, chapterHp, chapterArtifacts, startArtifacts, startGems, chapterGems });
-    const retry = { hp: startHp, artifacts: startArtifacts, gems: startGems };
+    saveRun({ stage, difficulty, battle, startHp, chapterHp, chapterArtifacts, startArtifacts, startGems, chapterGems, startBests, chapterBests });
+    const retry = { hp: startHp, artifacts: startArtifacts, gems: startGems, bests: startBests };
     window.setTimeout(() => showResult('Rapunzel needs a rest', `The ${enemy().name} wins this time.`, 'Try again', () => startBattle(stage, battle, retry)), 700);
   }
 
@@ -620,7 +638,7 @@ export function createAdventure(host: AdventureHost) {
   /** The gems she takes into the next fight: the ones on the board, on difficulties that carry them. */
   const carriedGems = () => (DIFFICULTY[difficulty].carryGems ? gemsOn(board) : []);
 
-  function startBattle(s: number, n: number, carry?: { hp: number; artifacts: OwnedArtifact[]; gems?: PlacedGem[] }) {
+  function startBattle(s: number, n: number, carry?: { hp: number; artifacts: OwnedArtifact[]; gems?: PlacedGem[]; bests?: Bests }, intro = true) {
     stage = s;
     battle = n;
     const e = enemy();
@@ -630,10 +648,12 @@ export function createAdventure(host: AdventureHost) {
     enemyTurns = 0;
     artifacts = startArtifacts = chargeForBattle(carry?.artifacts ?? artifacts); // the shield and hammer refill every battle
     startGems = carry?.gems ?? [];
+    bests = startBests = carry?.bests ?? {};
     if (n === firstBattle(s, difficulty)) {
       chapterHp = heroHp;
       chapterArtifacts = artifacts;
       chapterGems = startGems;
+      bests = startBests = chapterBests = { run: bests.run };
     }
     armed = [];
     busy = false;
@@ -647,7 +667,7 @@ export function createAdventure(host: AdventureHost) {
     $('adv-enemy').innerHTML = inlineSvg(e.art);
     $('adv-enemy-name').textContent = e.name;
     const fights = enemies().filter((x) => !x.tutorial);
-    $('adv-battle').textContent = e.tutorial ? 'Tutorial' : `Battle ${fights.indexOf(e) + 1} / ${fights.length}`;
+    $('adv-battle').textContent = e.tutorial ? 'Tutorial' : e.boss ? 'Boss' : `Battle ${fights.indexOf(e) + 1} / ${fights.length}`;
     $('adv-chapter').textContent = here.label;
     $('adv-stage').textContent = here.name;
     screen.dataset.biome = here.biome;
@@ -661,6 +681,26 @@ export function createAdventure(host: AdventureHost) {
     renderBoard(new Set(board.flat().map((t) => t.id)));
     host.boardDropped();
     save();
+    if (e.boss && intro) bossIntro(e);
+  }
+
+  /** A card announces the boss and lists all its powers before the fight. */
+  function bossIntro(e: Enemy) {
+    const powers = e.powers.map((p) => `<li><b>${p.name}</b> ${p.text}</li>`).join('');
+    showResult('A boss approaches!', `<p class="adv-result-name">${e.name}</p><p>“${e.taunt}”</p><ul class="adv-boss-powers">${powers}</ul>`, 'Fight!', () => {}, inlineSvg(e.art));
+  }
+
+  /** A word as it was played, for the win cards: its tiles (gems in their colours), the artifacts that boosted it and its damage. */
+  function bestWordHtml(label: string, b?: BestWord): string {
+    if (!b) return '';
+    const tiles = b.tiles
+      .map((t) => `<span class="tile adv-best-tile${t.kind !== 'normal' ? ' gem' : ''}" data-kind="${t.kind}">${tileFace(t as Tile)}</span>`)
+      .join('');
+    const icons = b.artifacts
+      .map((id) => `<span class="adv-best-artifact" title="${ARTIFACTS[id].name}" aria-label="${ARTIFACTS[id].name}">${ARTIFACTS[id].icon}</span>`)
+      .join('');
+    const word = b.tiles.map((t) => t.letter).join('');
+    return `<p class="adv-best-label">${label}</p><div class="adv-best" aria-label="${word}">${tiles}${icons}</div><p class="adv-best-damage">⚔ ${b.damage} damage</p>`;
   }
 
   /** Carry on the saved run: its battle, and the board and health as they were if it was under way. */
@@ -671,13 +711,15 @@ export function createAdventure(host: AdventureHost) {
     difficulty = run.difficulty && DIFFICULTY[run.difficulty] ? run.difficulty : 'easy';
     stages = stagesFor(difficulty);
     const owned = loadArtifacts(); // read before startBattle saves over it
-    startBattle(s, run.battle, { hp: run.startHp, artifacts: run.startArtifacts, gems: run.startGems });
+    startBattle(s, run.battle, { hp: run.startHp, artifacts: run.startArtifacts, gems: run.startGems, bests: run.startBests }, !run.live);
     chapterHp = run.chapterHp ?? (run.battle === 0 ? run.startHp : (stages[s].startHp ?? TUNING.hero.hp));
     chapterArtifacts = run.chapterArtifacts ?? (run.battle === 0 ? run.startArtifacts : owned); // older saves; Restart chapter trims extras
     chapterGems = run.chapterGems ?? [];
+    chapterBests = run.chapterBests ?? {};
     const live = run.live;
     if (!live) return true;
     heroHp = live.heroHp;
+    bests = live.bests ?? startBests;
     enemyHp = live.enemyHp;
     enemyTurns = live.enemyTurns;
     board = live.board;
@@ -697,7 +739,7 @@ export function createAdventure(host: AdventureHost) {
   }
 
   $('adv-attack').addEventListener('click', () => void attack());
-  $('adv-skip').addEventListener('click', () => startBattle(stage, battle + 1, { hp: TUNING.hero.hp, artifacts }));
+  $('adv-skip').addEventListener('click', () => startBattle(stage, battle + 1, { hp: TUNING.hero.hp, artifacts, bests }));
   /* ---------- Menu ---------- */
 
   /** Whether the menu card must be answered: Escape doesn't close it (choosing a difficulty for a new run). */
@@ -779,7 +821,7 @@ export function createAdventure(host: AdventureHost) {
         run: () =>
           menuCard('Restart chapter?', `Back to the first battle of ${here.name}, with ${hp}/${TUNING.hero.hp} health and the artifacts you had when it began.`, [
             { label: 'Cancel', run: openMenu },
-            { label: 'Restart chapter', run: () => (closeMenu(), startBattle(stage, firstBattle(stage, difficulty), { hp, artifacts: kept, gems: chapterGems })) },
+            { label: 'Restart chapter', run: () => (closeMenu(), startBattle(stage, firstBattle(stage, difficulty), { hp, artifacts: kept, gems: chapterGems, bests: chapterBests })) },
           ]),
       },
       {
@@ -798,8 +840,19 @@ export function createAdventure(host: AdventureHost) {
           host.home();
         },
       },
+      // Only on the dev server (npm run dev), never in a build: jump straight to the boss for testing.
+      ...(import.meta.env.DEV ? [{ label: 'Skip to boss (debug)', run: skipToBoss }] : []),
       { label: 'Keep playing', run: closeMenu },
     ]);
+  }
+
+  /** Debug: start the final boss with full health and every artifact won before it, charged. */
+  function skipToBoss() {
+    closeMenu();
+    const last = stages.length - 1;
+    artifacts = unlockedBefore(last).map((id) => ({ id, charge: fullCharge(id) }));
+    saveArtifacts(artifacts);
+    startBattle(last, firstBattle(last, difficulty), { hp: TUNING.hero.hp, artifacts });
   }
 
   $('adv-menu-open').innerHTML = inlineSvg(gearSvg);
