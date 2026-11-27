@@ -99,7 +99,7 @@ export function createAdventure(host: AdventureHost) {
   const isWord = () => word().length >= TUNING.minWordLength && dict.has(word());
 
   const boost = () => (armed.includes('goldenHorn') ? { multiplier: spec('goldenHorn').multiplier ?? 1, name: 'horn' } : undefined);
-  const damage = (path = selection) => damageFor(path.map(at), enemy(), { boost: boost(), turn: enemyTurns + 1, difficulty });
+  const damage = (path = selection) => damageFor(path.map(at), enemy(), { boost: boost(), turn: enemyTurns + 1 });
   /** Whether the enemy's shield is up for the word being played now. */
   const shieldUp = () => enemy().powers.some((p) => p.shieldUp?.(enemyTurns + 1));
 
@@ -116,7 +116,7 @@ export function createAdventure(host: AdventureHost) {
   const MARK_NAMES = { hex: 'hexed', frost: 'frozen' };
 
   const tileFace = (t: Tile) => {
-    const v = letterValue(t.letter, difficulty);
+    const v = letterValue(t.letter);
     return `<div class="tile-face"><span class="tile-letter${t.letter === 'Qu' ? ' qu' : ''}">${t.letter}</span><span class="tile-value">${v !== 1 ? num(v) : ''}</span></div>`;
   };
 
@@ -780,7 +780,6 @@ export function createAdventure(host: AdventureHost) {
     const lines = [t.tutorial ? 'Starts with a short tutorial.' : 'No tutorial: straight to the first troll.'];
     const tougher = [t.hp > 1 && `have ${pct(t.hp)} more health`, t.hit > 1 && `hit ${pct(t.hit)} harder`].filter(Boolean);
     lines.push(tougher.length ? `Enemies ${tougher.join(' and ')}.` : 'Enemies at their gentlest.');
-    if (t.letters > 1) lines.push(`Rare letters hit harder (Z is worth ${+letterValue('Z', d).toFixed(2)}).`);
     if (t.carryGems) lines.push('Gems left on the board carry into the next fight.');
     return lines.join(' ');
   }

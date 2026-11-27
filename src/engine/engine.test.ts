@@ -54,10 +54,13 @@ describe('staggered grid adjacency', () => {
 });
 
 describe('scoring', () => {
+  it('every letter is worth a whole number of points', () => {
+    for (const [letter, v] of Object.entries(RULES.letterValues)) expect(Number.isInteger(v), letter).toBe(true);
+  });
   it('scales with length and rare letters', () => {
     const cat = scoreTiles([T('C'), T('A'), T('T')]);
     const cats = scoreTiles([T('C'), T('A'), T('T'), T('S')]);
-    expect(cat).toBe(Math.round(3.25 * 1 * 10));
+    expect(cat).toBe(Math.round((RULES.letterValues.C + RULES.letterValues.A + RULES.letterValues.T) * 10));
     expect(cats).toBeGreaterThan(cat);
   });
   it('Qu counts as two letters', () => {

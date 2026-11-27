@@ -3,7 +3,8 @@ import type { ModeId } from '../modes/mode';
 
 // Only Classic games are saved mid-game; a Blitz round is over in a minute.
 const SAVE_KEY = 'bookgoat.classic.save.v1';
-const SCORES_KEY: Record<ModeId, string> = { classic: 'bookgoat.classic.scores.v1', blitz: 'bookgoat.blitz.scores.v1' };
+// v2: the scores were wiped when the letter values became whole numbers.
+const SCORES_KEY: Record<ModeId, string> = { classic: 'bookgoat.classic.scores.v2', blitz: 'bookgoat.blitz.scores.v2' };
 
 export interface HighScore {
   score: number;
@@ -61,8 +62,9 @@ export interface BoardCutoff {
   lowest: number;
 }
 
-const PENDING_KEY = 'bookgoat.pending.v1';
-const CUTOFFS_KEY = 'bookgoat.cutoffs.v1';
+// v2: the scores were wiped when the letter values became whole numbers.
+const PENDING_KEY = 'bookgoat.pending.v2';
+const CUTOFFS_KEY = 'bookgoat.cutoffs.v2';
 const INITIALS_KEY = 'bookgoat.initials.v1';
 
 export const loadPending = () => read<PendingScore[]>(PENDING_KEY) ?? [];

@@ -5,7 +5,7 @@ import type { Pos, Tile } from '../engine/board';
 import type { TileKind } from '../engine/rules';
 import type { ArtifactId } from './artifacts';
 import type { Enemy } from './enemies';
-import { TUNING, lengthMultiplier, letterValue, type Difficulty } from './tuning';
+import { TUNING, lengthMultiplier, letterValue } from './tuning';
 
 export const SIZE = 4;
 
@@ -116,14 +116,12 @@ export interface DamageOptions {
   boost?: { multiplier: number; name: string };
   /** Rapunzel's word number this battle (1 for the first), for powers that change from turn to turn. */
   turn?: number;
-  /** Harder difficulties make the rarer letters worth more. */
-  difficulty?: Difficulty;
 }
 
 /** The damage a word does, and the working, e.g. "4 × 1.25 × 1.25 gem". */
-export function damageFor(tiles: Tile[], enemy: Pick<Enemy, 'powers'>, { boost, turn = 1, difficulty = 'easy' }: DamageOptions = {}): { total: number; math: string } {
+export function damageFor(tiles: Tile[], enemy: Pick<Enemy, 'powers'>, { boost, turn = 1 }: DamageOptions = {}): { total: number; math: string } {
   const word = tiles.map((t) => t.letter.toLowerCase()).join('');
-  const letters = tiles.reduce((sum, t) => sum + letterValue(t.letter, difficulty), 0);
+  const letters = tiles.reduce((sum, t) => sum + letterValue(t.letter), 0);
   const length = lengthMultiplier(word.length);
   const gem = tiles.reduce((m, t) => m * (isGem(t) ? TUNING.gemMultiplier[t.kind] : 1), 1);
   const raw = letters * length * gem * (boost?.multiplier ?? 1);

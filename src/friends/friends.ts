@@ -74,7 +74,7 @@ export function createFriends(host: FriendsHost) {
   /* ---------- Board ---------- */
 
   const tileFace = (t: Tile) => {
-    const v = letterValue(t.letter, 'easy');
+    const v = letterValue(t.letter);
     return `<div class="tile-face"><span class="tile-letter${t.letter === 'Qu' ? ' qu' : ''}">${t.letter}</span><span class="tile-value">${v !== 1 ? num(v) : ''}</span></div>`;
   };
 

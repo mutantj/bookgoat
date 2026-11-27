@@ -11,10 +11,10 @@ export const RULES = {
   rows: 8,
   minWordLength: 3,
 
-  /** Points per letter before multipliers. Rarer letters are worth more. */
+  /** Points per letter before multipliers, in whole numbers. Rarer letters are worth more. */
   letterValues: {
-    A: 1, B: 1.25, C: 1.25, D: 1, E: 1, F: 1.25, G: 1, H: 1.25, I: 1, J: 1.75, K: 1.75, L: 1, M: 1.25,
-    N: 1, O: 1, P: 1.25, Qu: 2.75, R: 1, S: 1, T: 1, U: 1, V: 1.5, W: 1.5, X: 2, Y: 1.5, Z: 2,
+    A: 1, B: 3, C: 3, D: 1, E: 1, F: 3, G: 1, H: 3, I: 1, J: 6, K: 6, L: 1, M: 3,
+    N: 1, O: 1, P: 3, Qu: 7, R: 1, S: 1, T: 1, U: 1, V: 4, W: 4, X: 7, Y: 4, Z: 7,
   } as Record<string, number>,
 
   /** Relative chance of each letter appearing on a new tile. */

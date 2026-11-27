@@ -89,14 +89,14 @@ describe('carried gems', () => {
     expect(next[3][2]).toMatchObject({ letter: 'E', kind: 'green' });
     expect(gemsOn(next)).toEqual(gems);
   });
-  it('harder difficulties grow the part of a letter above 1', () => {
-    const z = TUNING.letterDamage.Z;
-    expect(letterValue('Z', 'easy')).toBe(z);
-    expect(letterValue('Z', 'hard')).toBeCloseTo(1 + (z - 1) * DIFFICULTY.hard.letters);
-    expect(letterValue('E', 'hard')).toBe(TUNING.letterDamage.E);
+  it('letters are worth whole numbers, the same on every difficulty', () => {
+    for (const [letter, v] of Object.entries(TUNING.letterDamage)) {
+      expect(Number.isInteger(v), letter).toBe(true);
+      expect(letterValue(letter)).toBe(v);
+    }
     const zap = [tile('Z'), tile('A'), tile('P')];
-    const hard = ['Z', 'A', 'P'].reduce((sum, l) => sum + letterValue(l, 'hard'), 0) * lengthMultiplier(3);
-    expect(damageFor(zap, dummy, { difficulty: 'hard' }).total).toBe(Math.round(hard));
+    const want = Math.round((TUNING.letterDamage.Z + 1 + TUNING.letterDamage.P) * lengthMultiplier(3));
+    expect(damageFor(zap, dummy).total).toBe(want);
   });
   it('only Medium and Hard carry gems', () => {
     expect([DIFFICULTY.easy.carryGems, DIFFICULTY.medium.carryGems, DIFFICULTY.hard.carryGems]).toEqual([false, true, true]);

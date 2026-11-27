@@ -50,11 +50,11 @@ describe('friends match', () => {
   });
 
   it('hurts the player with fewer points by the difference', () => {
-    const m = matchWith(['GOAT', 'CAT ', 'XXXX', 'XXXX']);
-    lockIn(m, along(1, 'cat'));
+    const m = matchWith(['GOAT', 'TEA ', 'XXXX', 'XXXX']);
+    lockIn(m, along(1, 'tea'));
     const round = lockIn(m, along(0, 'goat'))!;
-    const gap = points('goat') - points('cat');
-    expect(round.result).toMatchObject({ words: ['cat', 'goat'], points: [points('cat'), points('goat')], hurt: 0, damage: gap });
+    const gap = points('goat') - points('tea');
+    expect(round.result).toMatchObject({ words: ['tea', 'goat'], points: [points('tea'), points('goat')], hurt: 0, damage: gap });
     expect(m.hp).toEqual([FRIENDS.hp - gap, FRIENDS.hp]);
     expect(m.seat).toBe(0);
     expect(m.pending).toBeUndefined();
@@ -99,28 +99,28 @@ describe('friends match', () => {
   });
 
   it("breaks the other player's gem when it is used as a plain letter", () => {
-    const m = matchWith(['GOAT', 'CAT ', 'XXXX', 'XXXX']);
+    const m = matchWith(['GOAT', 'TEA ', 'XXXX', 'XXXX']);
     m.board[0][0] = tile('G', 'diamond', 1);
     const theirs = m.board[0][0];
-    const { result } = resolveRound(m, along(0, 'goat'), along(1, 'cat'));
+    const { result } = resolveRound(m, along(0, 'goat'), along(1, 'tea'));
     expect(result.points[0]).toBe(points('goat'));
     expect(m.board.flat()).not.toContain(theirs);
   });
 
   it('ends the match when a player runs out of health', () => {
-    const m = matchWith(['GOAT', 'CAT ', 'XXXX', 'XXXX']);
+    const m = matchWith(['GOAT', 'TEA ', 'XXXX', 'XXXX']);
     m.hp[1] = 1;
-    resolveRound(m, along(0, 'goat'), along(1, 'cat'));
+    resolveRound(m, along(0, 'goat'), along(1, 'tea'));
     expect(m.hp[1]).toBe(0);
     expect(m.winner).toBe(0);
   });
 
   it('carries on the same after a save in the middle of a round', () => {
-    const a = matchWith(['GOAT', 'CAT ', 'XXXX', 'XXXX'], 11);
+    const a = matchWith(['GOAT', 'TEA ', 'XXXX', 'XXXX'], 11);
     lockIn(a, along(0, 'goat'));
     const b: Match = JSON.parse(JSON.stringify(a));
-    lockIn(a, along(1, 'cat'));
-    lockIn(b, along(1, 'cat'));
+    lockIn(a, along(1, 'tea'));
+    lockIn(b, along(1, 'tea'));
     expect(b).toEqual(a);
   });
 

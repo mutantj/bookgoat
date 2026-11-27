@@ -50,3 +50,8 @@ Delete one by its id:
 ```
 npx wrangler d1 execute bookgoat-scores --remote --command "DELETE FROM scores WHERE id = 123"
 ```
+
+Wipe every board (Classic and Blitz), for example after a scoring change:
+```
+npx wrangler d1 execute bookgoat-scores --remote --command "DELETE FROM scores"
+```
