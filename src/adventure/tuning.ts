@@ -173,6 +173,15 @@ export const DIFFICULTY: Record<Difficulty, DifficultyTuning> = {
 /** A letter's damage, a whole number. It's the same on every difficulty. */
 export const letterValue = (letter: string): number => TUNING.letterDamage[letter] ?? 1;
 
+/** The difficulties, easiest first. */
+export const DIFFICULTIES = Object.keys(DIFFICULTY) as Difficulty[];
+
+/** Easy is always open; each harder difficulty opens once the adventure is won on the one before it. */
+export const isUnlocked = (d: Difficulty, beaten: Difficulty[]) => {
+  const i = DIFFICULTIES.indexOf(d);
+  return i <= 0 || beaten.includes(DIFFICULTIES[i - 1]);
+};
+
 /** An enemy's numbers and powers on a difficulty: the multipliers first, then any override. */
 export function enemyTuning(key: EnemyKey, difficulty: Difficulty): EnemyTuning {
   const base: EnemyTuning = TUNING.enemies[key];

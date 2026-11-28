@@ -5,6 +5,7 @@ import type { Difficulty } from './tuning';
 
 const RUN_KEY = 'bookgoat.adventure.run.v1';
 const ARTIFACTS_KEY = 'bookgoat.adventure.artifacts.v1';
+const BEATEN_KEY = 'bookgoat.adventure.beaten.v1';
 
 /** Where the run is: the battle, and how Rapunzel started it (so a retry can start it the same way). */
 export interface RunSave {
@@ -61,3 +62,6 @@ export const loadRun = () => read<RunSave>(RUN_KEY);
 export const saveRun = (run: RunSave | null) => write(RUN_KEY, run);
 export const loadArtifacts = () => read<OwnedArtifact[]>(ARTIFACTS_KEY) ?? [];
 export const saveArtifacts = (owned: OwnedArtifact[]) => write(ARTIFACTS_KEY, owned);
+/** The difficulties the adventure has been won on, kept for good: each one unlocks the next. */
+export const loadBeaten = () => read<Difficulty[]>(BEATEN_KEY) ?? [];
+export const saveBeaten = (beaten: Difficulty[]) => write(BEATEN_KEY, beaten);

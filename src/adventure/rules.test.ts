@@ -4,7 +4,7 @@ import { dict } from '../modes/mode';
 import { STAGES, buildPower } from './enemies';
 import { better, damageFor, gemTile, gemsOn, makeBoard, placeGems, refill, smashTile, tilesFor, type Board } from './rules';
 import { TUTORIAL, TUTORIAL_BOARD, TUTORIAL_REFILLS } from './tutorial';
-import { DIFFICULTY, TUNING, gemForLength, lengthMultiplier, letterValue } from './tuning';
+import { DIFFICULTY, TUNING, gemForLength, isUnlocked, lengthMultiplier, letterValue } from './tuning';
 import { ARTIFACTS, chargeAfterWord, chargeForBattle, isReady, shieldBlock, type OwnedArtifact } from './artifacts';
 
 let nextId = 1;
@@ -97,6 +97,11 @@ describe('carried gems', () => {
     const zap = [tile('Z'), tile('A'), tile('P')];
     const want = Math.round((TUNING.letterDamage.Z + 1 + TUNING.letterDamage.P) * lengthMultiplier(3));
     expect(damageFor(zap, dummy).total).toBe(want);
+  });
+  it('opens each difficulty once the adventure is won on the one before it', () => {
+    expect([isUnlocked('easy', []), isUnlocked('medium', []), isUnlocked('hard', [])]).toEqual([true, false, false]);
+    expect([isUnlocked('medium', ['easy']), isUnlocked('hard', ['easy'])]).toEqual([true, false]);
+    expect(isUnlocked('hard', ['easy', 'medium'])).toBe(true);
   });
   it('only Medium and Hard carry gems', () => {
     expect([DIFFICULTY.easy.carryGems, DIFFICULTY.medium.carryGems, DIFFICULTY.hard.carryGems]).toEqual([false, true, true]);

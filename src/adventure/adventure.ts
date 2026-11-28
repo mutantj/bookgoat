@@ -13,9 +13,9 @@ import { Goat } from '../ui/goat';
 import { STAGES, firstBattle, stagesFor, unlockedBefore, type Enemy } from './enemies';
 import { TUTORIAL, TUTORIAL_BOARD, TUTORIAL_DONE, TUTORIAL_REFILLS, type TutorialStep } from './tutorial';
 import { SIZE, better, damageFor, gemTile, gemsOn, makeBoard, num, placeGems, refill, smashTile, tilesFor, type BestWord, type Bests, type Board, type PlacedGem } from './rules';
-import { DIFFICULTY, TUNING, gemForLength, letterValue, type Difficulty } from './tuning';
+import { DIFFICULTIES, DIFFICULTY, TUNING, gemForLength, isUnlocked, letterValue, type Difficulty } from './tuning';
 import { ARTIFACTS, chargeAfterWord, chargeForBattle, describe, fullCharge, isReady, shieldBlock, spec, type ArtifactId, type OwnedArtifact } from './artifacts';
-import { loadArtifacts, loadRun, saveArtifacts, saveRun } from './save';
+import { loadArtifacts, loadBeaten, loadRun, saveArtifacts, saveBeaten, saveRun } from './save';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
@@ -585,39 +585,48 @@ export function createAdventure(host: AdventureHost) {
       window.setTimeout(() => showResult(e.tutorial ? 'Tutorial done!' : 'Victory!', text, 'Next battle', () => startBattle(stage, battle + 1, carry)), 700);
       return;
     }
-    // Clearing a stage wins its treasure, which she keeps from now on, and moves on to the next stage (or replays
-    // the last one there is). The next stage starts with her health as it is now if it says so, or its own.
+    // Clearing a stage wins its treasure, which she keeps from now on, and moves on to the next stage. The next stage
+    // starts with her health as it is now if it says so, or its own. Beating the last stage wins the adventure.
     const reward = here.reward;
     const isNew = !!reward && !artifacts.some((a) => a.id === reward) && artifacts.length < TUNING.artifactSlots;
     if (reward && isNew) artifacts = [...artifacts, { id: reward, charge: fullCharge(reward) }];
     renderPowers();
-    const to = Math.min(stage + 1, stages.length - 1);
-    const onward = to !== stage;
-    const next = stages[to];
-    const hp = onward && next.carryHp ? heroHp : (next.startHp ?? TUNING.hero.hp);
     saveArtifacts(artifacts);
-    const gems = onward ? carriedGems() : []; // Play again starts the last stage fresh
+    if (stage === stages.length - 1) return wonAdventure(e);
+    const to = stage + 1;
+    const next = stages[to];
+    const hp = next.carryHp ? heroHp : (next.startHp ?? TUNING.hero.hp);
+    const gems = carriedGems();
     // The next chapter starts with no best word of its own; the adventure's best carries on.
     const nextBests: Bests = { run: bests.run };
     saveRun({ stage: to, difficulty, battle: 0, startHp: hp, chapterHp: hp, chapterArtifacts: artifacts, startArtifacts: artifacts, startGems: gems, chapterGems: gems, startBests: nextBests, chapterBests: nextBests });
     const go = () => startBattle(to, 0, { hp, artifacts, gems, bests: nextBests });
-    const action = onward ? 'Onward' : 'Play again';
-    const final = !onward;
-    const cleared = final
-      ? `<p>Rapunzel beat the ${e.name} and made it through the mountains!</p>${bestWordHtml('Best word of the adventure', bests.run)}`
-      : `<p>Rapunzel made it through ${here.name}. Next: ${next.name}.</p>${bestWordHtml('Best word of the chapter', bests.chapter)}`;
+    const cleared = `<p>Rapunzel made it through ${here.name}. Next: ${next.name}.</p>${bestWordHtml('Best word of the chapter', bests.chapter)}`;
     const discovered = () => {
       const info = ARTIFACTS[reward!];
       showResult(
         'Artifact discovered!',
         `<p class="adv-result-name">${info.name}</p><p><b>Power:</b> ${info.power()}</p><p><b>Charging:</b> ${info.charging()}</p>`,
-        action,
+        'Onward',
         go,
         info.icon,
       );
     };
-    const title = final ? 'The adventure is won!' : `${here.name} cleared!`;
-    window.setTimeout(() => showResult(title, cleared, isNew ? 'Continue' : action, isNew ? discovered : go), 700);
+    window.setTimeout(() => showResult(`${here.name} cleared!`, cleared, isNew ? 'Continue' : 'Onward', isNew ? discovered : go), 700);
+  }
+
+  /** The boss is beaten: this difficulty counts as won (which may unlock the next), the run is over, and Play again picks a difficulty. */
+  function wonAdventure(e: Enemy) {
+    const beaten = loadBeaten();
+    const next = DIFFICULTIES[DIFFICULTIES.indexOf(difficulty) + 1];
+    const unlocks = !!next && !isUnlocked(next, beaten);
+    if (!beaten.includes(difficulty)) saveBeaten([...beaten, difficulty]);
+    saveRun(null); // coming back after closing the game asks for a difficulty
+    const text =
+      `<p>Rapunzel beat the ${e.name} on ${DIFFICULTY[difficulty].label} and made it through the mountains!</p>` +
+      (unlocks ? `<p class="adv-result-name">${DIFFICULTY[next].label} is unlocked!</p>` : '') +
+      bestWordHtml('Best word of the adventure', bests.run);
+    window.setTimeout(() => showResult('The adventure is won!', text, 'Play again', () => chooseDifficulty()), 700);
   }
 
   function lose() {
@@ -747,7 +756,7 @@ export function createAdventure(host: AdventureHost) {
 
   /** Fill the menu card: a title, a line of text and a column of buttons (`main` is the highlighted one, by default the last).
    * A button's `note` is a smaller line under its label. */
-  function menuCard(title: string, text: string, actions: { label: string; note?: string; run: () => void }[], main = actions.length - 1) {
+  function menuCard(title: string, text: string, actions: { label: string; note?: string; locked?: boolean; run: () => void }[], main = actions.length - 1) {
     menuLocked = false;
     $('adv-menu-title').textContent = title;
     $('adv-menu-text').textContent = text;
@@ -765,6 +774,7 @@ export function createAdventure(host: AdventureHost) {
         note.textContent = a.note;
         b.appendChild(note);
       }
+      b.disabled = !!a.locked;
       b.addEventListener('click', a.run);
       box.appendChild(b);
     });
@@ -786,12 +796,21 @@ export function createAdventure(host: AdventureHost) {
 
   /** Start a new run on the difficulty the player picks. `cancel`, if given, goes back instead (otherwise they must pick). */
   function chooseDifficulty(cancel?: () => void) {
-    const picks = (Object.keys(DIFFICULTY) as Difficulty[]).map((d) => ({ label: DIFFICULTY[d].label, note: difficultyNote(d), run: () => newRun(d) }));
+    // A harder difficulty is locked until the adventure is won on the one before it. The hardest open one is highlighted.
+    const beaten = loadBeaten();
+    const picks = DIFFICULTIES.map((d, i) => {
+      const locked = !isUnlocked(d, beaten);
+      const note = locked
+        ? `Locked: win the adventure on ${DIFFICULTY[DIFFICULTIES[i - 1]].label} to unlock it.`
+        : `${beaten.includes(d) ? 'Won! ' : ''}${difficultyNote(d)}`;
+      return { label: `${locked ? '🔒 ' : ''}${DIFFICULTY[d].label}`, note, locked, run: () => newRun(d) };
+    });
+    const main = picks.reduce((m, p, i) => (p.locked ? m : i), 0);
     menuCard(
       'Choose a difficulty',
       'How tough should my adventure be? You can pick again with Restart game.',
       cancel ? [...picks, { label: 'Cancel', run: cancel }] : picks,
-      0,
+      main,
     );
     menuLocked = !cancel;
   }
