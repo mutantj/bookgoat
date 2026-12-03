@@ -307,23 +307,12 @@ export function createFriends(host: FriendsHost) {
     if (!still(id)) return;
     busy = false;
     if (match().winner !== undefined) return finish(levelUp);
-    roundCard(r);
-  }
-
-  /** After a round: both words, who lost health, and any new gems. Then Player 1 picks again. */
-  function roundCard(r: RoundResult) {
+    // Straight on to the next round: the result stays in the bubble, and the goat that isn't picking shuts its eyes.
     const n = names();
     const gems = r.gems.flatMap((g, s) => (g ? [`${n[s]} made a ${g} gem.`] : [])).join(' ');
-    card(`Round ${match().round}`, `${versus(r)}. ${outcome(r)}${gems ? ` ${gems}` : ''}`, [
-      {
-        label: 'Next round',
-        run: () => {
-          closeCard();
-          renderStatus();
-          say(pickLine());
-        },
-      },
-    ]);
+    say(`${versus(r)}. ${outcome(r)}${gems ? ` ${gems}` : ''}`);
+    renderStatus();
+    renderSelection();
   }
 
   /** The match is over. `levelUp` is the bot's new level if this win just raised it. */
