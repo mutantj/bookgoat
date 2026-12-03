@@ -56,4 +56,8 @@ export class Goat {
   setSad(on: boolean) {
     this.el.classList.toggle('sad', on);
   }
+  /** Eyes shut and kept shut, like a player looking away while the other one picks. */
+  closeEyes(on: boolean) {
+    this.el.classList.toggle('eyes-closed', on);
+  }
 }

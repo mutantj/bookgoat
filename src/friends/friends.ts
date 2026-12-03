@@ -170,8 +170,11 @@ export function createFriends(host: FriendsHost) {
     $('fr-kind').textContent = vsBot() ? `Vs ${FRIENDS.bot.name}` : 'Hot seat';
   }
 
-  /** Health bars, the turn chip, and which goat is up. */
-  function renderStatus() {
+  /**
+   * Health bars, the turn chip, and which goat is up. The goat whose turn it isn't keeps its eyes shut, no peeking,
+   * unless `reveal` (both words are being shown).
+   */
+  function renderStatus(reveal = false) {
     const m = match();
     for (const s of [0, 1] as Seat[]) {
       const hp = m.hp[s];
@@ -181,6 +184,7 @@ export function createFriends(host: FriendsHost) {
       $(`fr-fighter-${s}`).classList.toggle('fr-active', up);
       $(`fr-bar-${s}`).classList.toggle('fr-active', up);
       goats[s].setWorried(hp > 0 && hp <= FRIENDS.hp * 0.3);
+      goats[s].closeEyes(!reveal && m.winner === undefined && m.seat !== s);
     }
     screen.dataset.seat = String(m.seat);
     const who = m.bot ? `${FRIENDS.bot.name} level ${m.bot.level}` : names()[m.seat];
@@ -280,6 +284,7 @@ export function createFriends(host: FriendsHost) {
   async function playRound({ result: r, created }: NonNullable<ReturnType<typeof lockIn>>) {
     const id = current.id;
     say(versus(r));
+    renderStatus(true); // eyes open to see both words
     renderSelection();
     await wait(700);
     if (!still(id)) return;
@@ -293,7 +298,7 @@ export function createFriends(host: FriendsHost) {
     }
     say(`${versus(r)}. ${outcome(r)}`);
     for (const g of r.gems) if (g) host.gemSpawned(g);
-    renderStatus();
+    renderStatus(true);
     renderBoard(new Set(created.map((t) => t.id)));
     host.boardDropped();
     // Beating the bot makes the next match against it harder.
@@ -314,6 +319,7 @@ export function createFriends(host: FriendsHost) {
         label: 'Next round',
         run: () => {
           closeCard();
+          renderStatus();
           say(pickLine());
         },
       },

@@ -800,6 +800,12 @@ body {
   0%, 94%, 100% { transform: scaleY(0); }
   96% { transform: scaleY(1); }
 }
+.goat.eyes-closed .lid {
+  animation: none;
+  transform: scaleY(1);
+  stroke: #8c7f6a; /* an outline, so shut eyes read as eyelids, not blank patches */
+  stroke-width: 1.2px;
+}
 .goat .ear-l {
   transform-origin: 38px 44px;
   animation: ear 7s ease-in-out infinite;
