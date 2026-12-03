@@ -19,10 +19,16 @@ export type GoatMood = 'idle' | 'chew' | 'cheer' | 'worried' | 'sad';
 
 export class Goat {
   private timer = 0;
+  private fixed?: GoatLook;
   /** With a look, this goat always wears it (the creator's choice tiles); without one, it follows the player's goat. */
   constructor(private el: HTMLElement, look?: GoatLook) {
-    el.innerHTML = goatMarkup(look ?? loadLook());
-    if (!look) onLookChange((l) => (el.innerHTML = goatMarkup(l)));
+    this.wear(look);
+    if (!look) onLookChange((l) => !this.fixed && (el.innerHTML = goatMarkup(l)));
+  }
+  /** Change into a fixed look (another player's goat), or with none, back to following the player's goat. */
+  wear(look?: GoatLook) {
+    this.fixed = look;
+    this.el.innerHTML = goatMarkup(look ?? loadLook());
   }
   /** Short one-off reaction. */
   react(mood: 'chew' | 'cheer') {

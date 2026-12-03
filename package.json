@@ -8,6 +8,7 @@
     "build:single": "vite build --mode single && node scripts/to-artifact.mjs",
     "test": "vitest run",
     "bonus-words": "node scripts/make-bonus.mjs",
+    "bot-words": "node scripts/make-botwords.mjs",
     "lipsync": "node scripts/make-lipsync.mjs",
     "normalize-audio": "node scripts/normalize-audio.mjs"
   },

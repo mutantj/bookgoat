@@ -36,7 +36,7 @@ Run the type check, the tests and the build before saying a change is done.
 | `src/engine/` | Classic/Blitz rules with no UI: `board.ts` (staggered grid, refill), `game.ts` (turns, scoring, fire, gem blasts), `rules.ts` (all numbers), `dictionary.ts`, `rng.ts` |
 | `src/modes/` | `mode.ts` (the `GameMode` interface, the shared `dict`, `freshGame`), `classic.ts`, `blitz.ts` |
 | `src/adventure/` | Adventure, a separate mode with its own board rules: `adventure.ts` (screen), `rules.ts` (pick-any-tile board, damage), `tuning.ts` (numbers), `enemies.ts` (stages and enemies), `tutorial.ts`, `artifacts.ts`, `save.ts`, `adventure.css` |
-| `src/friends/` | Friends (hot-seat prototype, see `docs/FRIENDS.md`): `friends.ts` (screen), `rules.ts` (shared board, owned gems, rounds where both players spell a word), `tuning.ts` (numbers), `friends.css`. It reuses Adventure's board rules and CSS |
+| `src/friends/` | Friends (hot-seat prototype with a bot, see `docs/FRIENDS.md`): `friends.ts` (match list and match screen), `rules.ts` (shared board, owned gems, rounds where both players spell a word), `bot.ts` (the bot's word picks, from `src/data/botwords.txt`, built by `npm run bot-words`), `save.ts` (several saved matches, the bot's level), `tuning.ts` (numbers), `friends.css`. It reuses Adventure's board rules and CSS |
 | `src/ui/` | `goat.ts` (the goat on screen and her moods), `goatParts.ts` (stacks the parts from `art/goat/` into one SVG, fur colours), `look.ts` (the saved look and name, `goatName()`), `sound.ts` (Web Audio effects with pitch), `voice.ts` + `jaw.ts` (jaw lip sync for voice lines), `storage.ts` (Classic saves, scores, leaderboard queue), `leaderboard.ts` (online boards with an offline queue) |
 | `src/creator/` | the goat creator screen (`creator.ts`, `creator.css`), loaded only when `__FEATURE_CREATOR__` is on |
 | `src/features.ts`, `vite.config.ts` | feature flags as build-time constants |
@@ -65,7 +65,7 @@ Headless Chrome through the DevTools protocol works well for screenshots and for
 - Start Chrome with `flatpak run com.google.Chrome --headless=new --remote-debugging-port=9333 --user-data-dir=<a scratch folder>`.
 - Drive it with a small Node script that opens a tab via `http://127.0.0.1:9333/json/new`, then uses `Runtime.evaluate`, `Input.dispatchMouseEvent`, `Emulation.setDeviceMetricsOverride` (a phone is about 390×844) and `Page.captureScreenshot`. Node 22 runs `.ts` scripts directly, but not from inside `node_modules`.
 - Useful shortcuts:
-  - Seed state through `localStorage` keys (`bookgoat.classic.save.v1`, `bookgoat.adventure.run.v1`, `bookgoat.adventure.artifacts.v1`, `bookgoat.goat.look.v1`).
+  - Seed state through `localStorage` keys (`bookgoat.classic.save.v1`, `bookgoat.adventure.run.v1`, `bookgoat.adventure.artifacts.v1`, `bookgoat.goat.look.v1`, `bookgoat.friends.matches.v1`, `bookgoat.friends.bot.v1`).
   - Type letters in Adventure by sending `keydown` events to `window`.
   - The home screen waits up to 4 seconds for the greeting before opening a mode.
 - **Start the server and Chrome as background tasks, and stop them by task ID.** Don't use `pkill -f "<pattern>"`: the pattern matches the shell running pkill, which kills it (exit 144), and any later commands never run. That once left preview servers running for days. Afterwards, check nothing is left: `ps -eo pid,args | grep "[v]ite preview"`.

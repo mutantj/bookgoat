@@ -198,12 +198,24 @@
         </div>
       </div>
     </div>
-    <!-- Friends: two players on one phone, taking turns on one shared board. Styled by Adventure's CSS plus friends.css. -->
+    <!-- Friends: you against the bot, or two players on one phone, on one shared board. Several matches are kept at once,
+         listed in #fr-list. Styled by Adventure's CSS plus friends.css. -->
     <div id="friends" class="adventure friends" hidden>
+      <section id="fr-list" class="fr-list" aria-labelledby="fr-list-title">
+        <header class="adv-top fr-list-top">
+          <div class="adv-title">
+            <span class="label">Matches</span>
+            <span id="fr-list-title" class="adv-stage">Friends</span>
+          </div>
+          <button id="fr-list-home" class="btn" type="button">Home</button>
+        </header>
+        <ul id="fr-matches" class="fr-matches"></ul>
+        <button id="fr-new" class="btn btn-feed fr-new" type="button">New match</button>
+      </section>
       <header class="adv-top">
         <div class="adv-top-row">
           <div class="adv-title">
-            <span class="label">Hot seat</span>
+            <span id="fr-kind" class="label">Hot seat</span>
             <span class="adv-stage">Friends</span>
           </div>
           <span id="fr-turn" class="adv-chip"></span>
@@ -211,12 +223,12 @@
         </div>
         <div class="adv-health">
           <div id="fr-bar-0" class="adv-bar adv-bar-hero fr-bar" data-seat="0">
-            <div class="adv-name-row"><span class="adv-name">Player 1</span><span id="fr-hp-text-0" class="adv-hp-text"></span></div>
-            <div class="adv-hp" aria-label="Player 1's health"><div id="fr-hp-0" class="adv-hp-fill"></div></div>
+            <div class="adv-name-row"><span id="fr-name-0" class="adv-name">Player 1</span><span id="fr-hp-text-0" class="adv-hp-text"></span></div>
+            <div id="fr-hp-bar-0" class="adv-hp" aria-label="Player 1's health"><div id="fr-hp-0" class="adv-hp-fill"></div></div>
           </div>
           <div id="fr-bar-1" class="adv-bar adv-bar-foe fr-bar" data-seat="1">
-            <div class="adv-name-row"><span class="adv-name">Player 2</span><span id="fr-hp-text-1" class="adv-hp-text"></span></div>
-            <div class="adv-hp" aria-label="Player 2's health"><div id="fr-hp-1" class="adv-hp-fill"></div></div>
+            <div class="adv-name-row"><span id="fr-name-1" class="adv-name">Player 2</span><span id="fr-hp-text-1" class="adv-hp-text"></span></div>
+            <div id="fr-hp-bar-1" class="adv-hp" aria-label="Player 2's health"><div id="fr-hp-1" class="adv-hp-fill"></div></div>
           </div>
         </div>
       </header>

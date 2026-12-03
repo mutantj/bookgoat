@@ -40,6 +40,8 @@ export interface Match {
   /** The last round, for the players to see. */
   last?: RoundResult;
   winner?: Seat;
+  /** In a match against the bot (src/friends/bot.ts), the level it started at. The bot plays seat 1. */
+  bot?: { level: number };
 }
 
 export const other = (s: Seat): Seat => (s === 0 ? 1 : 0);
@@ -56,9 +58,9 @@ function withRandom<T>(m: Match, fn: (rng: Rng, factory: TileFactory) => T): T {
   return out;
 }
 
-/** A new match from a seed: a fresh board, full health, Player 1 to pick. */
-export function newMatch(seed: number): Match {
-  const m: Match = { rng: seed >>> 0, nextId: 1, board: [], hp: [FRIENDS.hp, FRIENDS.hp], seat: 0, round: 0 };
+/** A new match from a seed: a fresh board, full health, Player 1 to pick. With `bot`, the bot plays Player 2. */
+export function newMatch(seed: number, bot?: { level: number }): Match {
+  const m: Match = { rng: seed >>> 0, nextId: 1, board: [], hp: [FRIENDS.hp, FRIENDS.hp], seat: 0, round: 0, ...(bot ? { bot } : {}) };
   withRandom(m, (_, factory) => (m.board = makeBoard((b) => factory.make(b), undefined, size)));
   return m;
 }
