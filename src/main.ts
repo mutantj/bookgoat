@@ -945,6 +945,21 @@ if (FEATURES.friends) {
   });
 }
 
+// The goat creator is loaded the same way. Tapping the goat on the home screen opens it, and so does a button under the modes.
+if (FEATURES.creator) {
+  void import('./creator/creator').then(({ createCreator }) => {
+    const creator = createCreator({ closed: () => $('btn-start').focus() });
+    const goatEl = $('splash-goat');
+    goatEl.classList.add('can-customise');
+    goatEl.addEventListener('click', (e) => {
+      e.stopPropagation(); // don't also replay the greeting
+      creator.open();
+    });
+    $('btn-creator').hidden = false;
+    $('btn-creator').addEventListener('click', () => creator.open());
+  });
+}
+
 for (const [button, m] of [['btn-board-classic', classic], ['btn-board-blitz', blitz]] as const) {
   $(button).innerHTML = leaderboardIcon.replace(/<\?xml[^>]*\?>|<!--[\s\S]*?-->/g, '').trim();
   $(button).hidden = !leaderboardEnabled;

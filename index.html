@@ -35,8 +35,21 @@
           </div>
           <button id="btn-adventure" class="btn btn-blitz" type="button" disabled>Adventure (preview)</button>
           <button id="btn-friends" class="btn btn-blitz" type="button" disabled hidden>Friends (preview)</button>
+          <button id="btn-creator" class="btn btn-quiet splash-creator" type="button" hidden>Customise your goat</button>
         </div>
         <p id="splash-version" class="splash-version"></p>
+      </div>
+    </div>
+    <div id="creator" class="creator" hidden role="dialog" aria-modal="true" aria-labelledby="cr-title">
+      <h2 id="cr-title" class="cr-title">Make your goat</h2>
+      <div id="cr-goat" class="goat cr-goat" aria-hidden="true"></div>
+      <label class="cr-name"><span class="label">Name</span><input id="cr-name" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done" /></label>
+      <div id="cr-tabs" class="cr-tabs" role="tablist" aria-label="Parts"></div>
+      <div id="cr-options" class="cr-options" role="radiogroup"></div>
+      <div class="cr-actions">
+        <button id="cr-random" class="btn" type="button">Surprise me</button>
+        <button id="cr-reset" class="btn" type="button">Reset to Rapunzel</button>
+        <button id="cr-done" class="btn btn-feed" type="button">Done</button>
       </div>
     </div>
     <div id="app" class="app">

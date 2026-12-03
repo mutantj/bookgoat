@@ -1,0 +1,144 @@
+/* Goat creator: a full screen over the home screen. Big goat, name, part tabs, a grid of choices, buttons. */
+.creator {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  background: radial-gradient(120% 70% at 50% 0%, #22474c 0%, var(--night) 60%), var(--night);
+  overflow: hidden;
+}
+.creator > * {
+  width: 100%;
+  max-width: 460px;
+}
+.cr-title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.6rem;
+  color: var(--marigold);
+}
+.creator .cr-goat {
+  width: min(170px, 42vw, 22svh);
+  flex: none;
+}
+
+.cr-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cr-name input {
+  flex: 1;
+  min-width: 0;
+  font: 700 1.05rem var(--font-body);
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--ridge-line);
+  background: var(--ridge);
+  color: var(--snow);
+}
+.cr-name input:focus-visible {
+  outline: 3px solid var(--marigold);
+  outline-offset: 1px;
+}
+
+.cr-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+}
+.cr-tab {
+  flex: none;
+  font: 700 0.9rem var(--font-body);
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ridge-line);
+  background: var(--ridge);
+  color: var(--mist);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.cr-tab[aria-selected='true'] {
+  background: var(--marigold);
+  border-color: #c98a10;
+  color: var(--marigold-ink);
+}
+
+/* The choices take whatever height is left and scroll if they don't fit. */
+.cr-options {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  align-content: start;
+  gap: 8px;
+  padding: 2px;
+}
+.cr-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px 6px;
+  border-radius: 12px;
+  border: 2px solid var(--ridge-line);
+  background: var(--ridge);
+  color: var(--snow);
+  font: 700 0.8rem var(--font-body);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.cr-option[aria-checked='true'] {
+  border-color: var(--marigold);
+  background: #2c5358;
+}
+.cr-option:focus-visible {
+  outline: 3px solid var(--marigold);
+  outline-offset: 2px;
+}
+.creator .cr-mini {
+  width: 100%;
+  max-width: 84px;
+  pointer-events: none;
+}
+.creator .cr-mini svg {
+  overflow: hidden; /* a zoomed-in tile shows only its part */
+}
+/* Choice tiles hold still; only the big goat blinks and twitches. */
+.cr-mini .lid,
+.cr-mini .ear-l {
+  animation: none;
+}
+
+.cr-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: none;
+}
+.cr-actions #cr-done {
+  grid-column: 1 / -1;
+}
+
+/* Home screen: tapping the goat opens the creator, and a quieter button says so. */
+.splash-goat.can-customise {
+  cursor: pointer;
+}
+.splash .splash-creator {
+  background: transparent;
+  border-color: transparent;
+  color: var(--mist);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
