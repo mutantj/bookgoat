@@ -93,9 +93,22 @@ Rapunzel fights enemies above a 4×4 board, on one portrait screen.
 
 **Art:** the enemy drawings are placeholders. The Moss and Frost Trolls share `art/troll.svg` and swamp enemies share `art/bogbeast.svg` and the stone people share `art/stonefolk.svg`, each tinted with a CSS hue. The Ember Troll has its own drawing, `art/embertroll.svg`, with gold horns; the Golden Troll Horn (`art/goldenhorn.svg`) is one of them. The other artifacts are `art/shield.svg` and `art/hammer.svg`.
 
+## Goat creator (feature flag `VITE_FEATURE_CREATOR`, off by default)
+
+Players make their own goat, and it replaces Rapunzel everywhere: on the home screen and in Classic, Blitz, Adventure and Friends. In Friends, the second seat's goat keeps its colour shift, so the two seats still look different. Rapunzel is the starting look.
+
+- **Opening it:** tap the goat on the home screen, or press **Customise your goat** under the mode buttons.
+- **Choices:** horns, eyes, mouth, ears, hair, fur colour and one extra (a hat, glasses and so on). Each choice is a tile showing a little goat wearing it. Eye and mouth tiles zoom in on that part.
+- **Cost:** every part is free from the start. Nothing to unlock.
+- **Name:** up to 12 characters. An empty name means Rapunzel. The name replaces "Rapunzel" in the game's text: the Feed button, the word list, the help screen, the end-of-game summary and Adventure's health bar and messages. The voice lines and app icons stay Rapunzel's.
+- **Buttons:** **Surprise me** picks random parts and fur (the name stays). **Reset to Rapunzel** puts everything back, name included. **Done** returns home.
+- **Saving:** every pick is saved straight away (`bookgoat.goat.look.v1`, in `src/ui/look.ts`). A part that no longer exists falls back to Rapunzel's.
+
+**Art:** each choice is an SVG in `art/goat/<slot>/`, and a new file shows up in the creator by itself. `replacegraphics.md` explains layers, the animated parts and fur colours. The code is `src/ui/goatParts.ts` (stacking the parts) and `src/creator/` (the screen).
+
 ## Look and sound
 
-- The palette is night teal with marigold, birch-wood tiles and gem colours. Rapunzel is an SVG (`art/rapunzel.svg`) with animated parts; see `replacegraphics.md` for how to redraw her.
+- The palette is night teal with marigold, birch-wood tiles and gem colours. The goat is put together from SVG parts in `art/goat/` (Rapunzel's by default) with animated parts; see `replacegraphics.md` for how to redraw her.
 - Sounds are in `audio/export/*.wav`, made in Audacity (`.aup3` project files are not committed):
 
 | Sound | When it plays |

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="496" height="464" viewBox="0 0 124 116" xmlns="http://www.w3.org/2000/svg" data-label="Big bow">
+  <g data-layer="hat">
+    <path d="M47 30 l-10 -7 l0 13 z M47 30 l10 -7 l0 13 z" fill="#5aa9e6" stroke="#2f6f9f" stroke-width="1.1" stroke-linejoin="round"/>
+    <circle cx="47" cy="30" r="3" fill="#5aa9e6" stroke="#2f6f9f" stroke-width="1.1"/>
+  </g>
+</svg>

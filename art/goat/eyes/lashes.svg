@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Each eye needs a pupil (shrinks when she's worried) and a lid (blinks), with those classes. -->
+<svg width="496" height="464" viewBox="0 0 124 116" xmlns="http://www.w3.org/2000/svg" data-label="Lashes">
+  <g data-layer="eyes">
+    <ellipse cx="50" cy="56" rx="7.5" ry="6.2" fill="#fffdf6" stroke="#8c7f6a" stroke-width="1.2"/>
+    <rect class="pupil" x="46.5" y="53.8" width="7" height="4.4" rx="2" fill="#2a2622"/><circle cx="51.5" cy="54.6" r="1.1" fill="#fff"/>
+    <path d="M44.3 51.6 l-3 -2.4 M46.8 50.3 l-1.8 -3 M49.6 49.8 l-0.6 -3.2" stroke="#2a2622" stroke-width="1.2" stroke-linecap="round"/>
+    <ellipse class="lid fur-shade" cx="50" cy="56" rx="8" ry="6.8" fill="#efe7da"/>
+    <ellipse cx="70" cy="56" rx="7.5" ry="6.2" fill="#fffdf6" stroke="#8c7f6a" stroke-width="1.2"/>
+    <rect class="pupil" x="66.5" y="53.8" width="7" height="4.4" rx="2" fill="#2a2622"/><circle cx="71.5" cy="54.6" r="1.1" fill="#fff"/>
+    <path d="M75.7 51.6 l3 -2.4 M73.2 50.3 l1.8 -3 M70.4 49.8 l0.6 -3.2" stroke="#2a2622" stroke-width="1.2" stroke-linecap="round"/>
+    <ellipse class="lid fur-shade" cx="70" cy="56" rx="8" ry="6.8" fill="#efe7da"/>
+  </g>
+</svg>

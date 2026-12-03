@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Each eye needs a pupil (shrinks when she's worried) and a lid (blinks), with those classes. -->
+<svg width="496" height="464" viewBox="0 0 124 116" xmlns="http://www.w3.org/2000/svg" data-label="Big">
+  <g data-layer="eyes">
+    <circle cx="50" cy="55.5" r="8.6" fill="#fffdf6" stroke="#8c7f6a" stroke-width="1.2"/>
+    <rect class="pupil" x="45.5" y="52" width="9" height="9" rx="4.5" fill="#2a2622"/><circle cx="51.8" cy="54" r="2" fill="#fff"/><circle cx="48.2" cy="58.4" r="0.9" fill="#fff"/>
+    <ellipse class="lid fur-shade" cx="50" cy="55.5" rx="9.2" ry="9.2" fill="#efe7da"/>
+    <circle cx="70" cy="55.5" r="8.6" fill="#fffdf6" stroke="#8c7f6a" stroke-width="1.2"/>
+    <rect class="pupil" x="65.5" y="52" width="9" height="9" rx="4.5" fill="#2a2622"/><circle cx="71.8" cy="54" r="2" fill="#fff"/><circle cx="68.2" cy="58.4" r="0.9" fill="#fff"/>
+    <ellipse class="lid fur-shade" cx="70" cy="55.5" rx="9.2" ry="9.2" fill="#efe7da"/>
+  </g>
+</svg>

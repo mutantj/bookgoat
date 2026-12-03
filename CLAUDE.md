@@ -37,15 +37,16 @@ Run the type check, the tests and the build before saying a change is done.
 | `src/modes/` | `mode.ts` (the `GameMode` interface, the shared `dict`, `freshGame`), `classic.ts`, `blitz.ts` |
 | `src/adventure/` | Adventure, a separate mode with its own board rules: `adventure.ts` (screen), `rules.ts` (pick-any-tile board, damage), `tuning.ts` (numbers), `enemies.ts` (stages and enemies), `tutorial.ts`, `artifacts.ts`, `save.ts`, `adventure.css` |
 | `src/friends/` | Friends (hot-seat prototype, see `docs/FRIENDS.md`): `friends.ts` (screen), `rules.ts` (shared board, owned gems, rounds where both players spell a word), `tuning.ts` (numbers), `friends.css`. It reuses Adventure's board rules and CSS |
-| `src/ui/` | `goat.ts` (Rapunzel's SVG and moods), `sound.ts` (Web Audio effects with pitch), `voice.ts` + `jaw.ts` (jaw lip sync for voice lines), `storage.ts` (Classic saves, scores, leaderboard queue), `leaderboard.ts` (online boards with an offline queue) |
+| `src/ui/` | `goat.ts` (the goat on screen and her moods), `goatParts.ts` (stacks the parts from `art/goat/` into one SVG, fur colours), `look.ts` (the saved look and name, `goatName()`), `sound.ts` (Web Audio effects with pitch), `voice.ts` + `jaw.ts` (jaw lip sync for voice lines), `storage.ts` (Classic saves, scores, leaderboard queue), `leaderboard.ts` (online boards with an offline queue) |
+| `src/creator/` | the goat creator screen (`creator.ts`, `creator.css`), loaded only when `__FEATURE_CREATOR__` is on |
 | `src/features.ts`, `vite.config.ts` | feature flags as build-time constants |
 | `server/` | the Cloudflare Worker + D1 leaderboard service; see `server/README.md` |
-| `art/`, `audio/export/` | SVGs (imported with `?raw`) and the `.wav` sounds. After exporting a sound, run `npm run normalize-audio` (needs ffmpeg) to bring it to the same loudness as the rest. A voice line also has a `<name>.jaw.json` jaw track: add it to `VOICE_LINES` in `scripts/make-lipsync.mjs`, run `npm run lipsync` (after normalizing), and play it through `lipSync` (`src/ui/voice.ts`) |
+| `art/`, `audio/export/` | SVGs (imported with `?raw`; the goat's parts are in `art/goat/`, see `replacegraphics.md`) and the `.wav` sounds. After exporting a sound, run `npm run normalize-audio` (needs ffmpeg) to bring it to the same loudness as the rest. A voice line also has a `<name>.jaw.json` jaw track: add it to `VOICE_LINES` in `scripts/make-lipsync.mjs`, run `npm run lipsync` (after normalizing), and play it through `lipSync` (`src/ui/voice.ts`) |
 | `public/` | app icons (Rapunzel's face) and `manifest.webmanifest`; rebuild the icons with `node scripts/make-icons.mjs` after changing her drawing (the PNG step is in that script's comment) |
 
 Notes:
-- **Feature flags:** `__FEATURE_ADVENTURE__` is set from `VITE_FEATURE_ADVENTURE` (`off`, `false`, `0` or `no` turn it off; the default is on). `main.ts` loads Adventure with a dynamic `import()` only when the flag is on, so a build without it contains none of its code or CSS. Keep it that way: no static imports of `src/adventure/` from shared code. `__FEATURE_FRIENDS__` (from `VITE_FEATURE_FRIENDS`, default off) works the same way for `src/friends/`.
-- **Live site settings** are GitHub repository variables: `VITE_LEADERBOARD_URL`, `VITE_FEATURE_ADVENTURE` and `VITE_FEATURE_FRIENDS`.
+- **Feature flags:** `__FEATURE_ADVENTURE__` is set from `VITE_FEATURE_ADVENTURE` (`off`, `false`, `0` or `no` turn it off; the default is on). `main.ts` loads Adventure with a dynamic `import()` only when the flag is on, so a build without it contains none of its code or CSS. Keep it that way: no static imports of `src/adventure/` from shared code. `__FEATURE_FRIENDS__` (from `VITE_FEATURE_FRIENDS`, default off) works the same way for `src/friends/`, and `__FEATURE_CREATOR__` (from `VITE_FEATURE_CREATOR`, default off) for `src/creator/`.
+- **Live site settings** are GitHub repository variables: `VITE_LEADERBOARD_URL`, `VITE_FEATURE_ADVENTURE`, `VITE_FEATURE_FRIENDS` and `VITE_FEATURE_CREATOR`.
 - **Board size:** `fitBoard` in `main.ts` sizes Classic tiles (`--s`) from a stable `100svh` probe, so mobile browser bars don't make the board jump. Adventure sizes its own `--s` in CSS.
 
 ## Code style
@@ -64,7 +65,7 @@ Headless Chrome through the DevTools protocol works well for screenshots and for
 - Start Chrome with `flatpak run com.google.Chrome --headless=new --remote-debugging-port=9333 --user-data-dir=<a scratch folder>`.
 - Drive it with a small Node script that opens a tab via `http://127.0.0.1:9333/json/new`, then uses `Runtime.evaluate`, `Input.dispatchMouseEvent`, `Emulation.setDeviceMetricsOverride` (a phone is about 390×844) and `Page.captureScreenshot`. Node 22 runs `.ts` scripts directly, but not from inside `node_modules`.
 - Useful shortcuts:
-  - Seed state through `localStorage` keys (`bookgoat.classic.save.v1`, `bookgoat.adventure.run.v1`, `bookgoat.adventure.artifacts.v1`).
+  - Seed state through `localStorage` keys (`bookgoat.classic.save.v1`, `bookgoat.adventure.run.v1`, `bookgoat.adventure.artifacts.v1`, `bookgoat.goat.look.v1`).
   - Type letters in Adventure by sending `keydown` events to `window`.
   - The home screen waits up to 4 seconds for the greeting before opening a mode.
 - **Start the server and Chrome as background tasks, and stop them by task ID.** Don't use `pkill -f "<pattern>"`: the pattern matches the shell running pkill, which kills it (exit 144), and any later commands never run. That once left preview servers running for days. Afterwards, check nothing is left: `ps -eo pid,args | grep "[v]ite preview"`.

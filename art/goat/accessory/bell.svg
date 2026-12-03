@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Drawn behind the head, so only the part below her chin shows. -->
+<svg width="496" height="464" viewBox="0 0 124 116" xmlns="http://www.w3.org/2000/svg" data-label="Bell collar">
+  <g data-layer="neck">
+    <path d="M43 86 Q60 101 77 86 L 77.5 92 Q60 107 42.5 92 Z" fill="#d9443b" stroke="#8f231d" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="69" cy="100.5" r="4.2" fill="#f4c542" stroke="#a87a12" stroke-width="1.1"/>
+    <path d="M65.2 100 h7.6" stroke="#a87a12" stroke-width="0.9"/><circle cx="69" cy="102.4" r="0.9" fill="#6b4a08"/>
+  </g>
+</svg>

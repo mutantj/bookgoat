@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The left ear stays in a group with class ear-l: it twitches now and then. -->
+<svg width="496" height="464" viewBox="0 0 124 116" xmlns="http://www.w3.org/2000/svg" data-label="Droopy">
+  <g data-layer="ears">
+    <g class="ear-l">
+      <ellipse class="fur-shade fur-line" cx="34" cy="62" rx="16" ry="6.5" transform="rotate(115 34 62)" fill="#efe7da" stroke="#b9ad98" stroke-width="1.5"/>
+      <ellipse cx="34" cy="62" rx="9.6" ry="3.0" transform="rotate(115 34 62)" fill="#f3b6c3"/>
+    </g>
+    <g>
+      <ellipse class="fur-shade fur-line" cx="86" cy="62" rx="16" ry="6.5" transform="rotate(-115 86 62)" fill="#efe7da" stroke="#b9ad98" stroke-width="1.5"/>
+      <ellipse cx="86" cy="62" rx="9.6" ry="3.0" transform="rotate(-115 86 62)" fill="#f3b6c3"/>
+    </g>
+  </g>
+</svg>

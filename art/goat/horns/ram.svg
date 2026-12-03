@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Thick horns that curl round beside the ears: an outline stroke, then the horn colour on top. -->
+<svg width="496" height="464" viewBox="0 0 124 116" xmlns="http://www.w3.org/2000/svg" data-label="Ram">
+  <g data-layer="horns" fill="none" stroke-linecap="round">
+    <path d="M50 34 C 40 20, 22 20, 20 34 C 18 46, 32 48, 33 39 C 34 34, 28 33, 27 37" stroke="#9c8b6d" stroke-width="9"/>
+    <path d="M70 34 C 80 20, 98 20, 100 34 C 102 46, 88 48, 87 39 C 86 34, 92 33, 93 37" stroke="#9c8b6d" stroke-width="9"/>
+    <path d="M50 34 C 40 20, 22 20, 20 34 C 18 46, 32 48, 33 39 C 34 34, 28 33, 27 37" stroke="#dccdb0" stroke-width="6"/>
+    <path d="M70 34 C 80 20, 98 20, 100 34 C 102 46, 88 48, 87 39 C 86 34, 92 33, 93 37" stroke="#dccdb0" stroke-width="6"/>
+    <path d="M36 25 l2 5 M27 25 l3 4 M21 32 l5 1 M84 25 l-2 5 M93 25 l-3 4 M99 32 l-5 1" stroke="#9c8b6d" stroke-width="1.2"/>
+  </g>
+</svg>

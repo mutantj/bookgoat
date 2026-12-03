@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The mouth needs a group with class mouth (the open mouth, hidden until she opens wide) and one with class jaw (it swings down from 60,78 when she chews or talks). Anything inside the jaw group moves with it. -->
+<svg width="496" height="464" viewBox="0 0 124 116" xmlns="http://www.w3.org/2000/svg" data-label="Beard">
+  <g data-layer="mouth">
+    <g class="mouth">
+      <ellipse cx="60" cy="85" rx="6.5" ry="4.5" fill="#6b2f36" stroke="#4a1f25" stroke-width="0.8"/>
+      <ellipse cx="60" cy="87.6" rx="3.6" ry="1.7" fill="#e8838f"/>
+    </g>
+    <g class="jaw">
+      <path class="chin fur-line" d="M51.5 87 C 51 97, 55 104, 57.5 111 C 59 107, 61 107, 62.5 111 C 65 104, 69 97, 68.5 87 Q 60 92 51.5 87 Z" fill="#e9dfcd" stroke="#b9ad98" stroke-width="1.2"/>
+      <path d="M56 93 q1 6 2.5 10 M64 93 q-1 6 -2.5 10 M60 94 v9" stroke="#b9ad98" stroke-width="0.9" stroke-linecap="round" fill="none"/>
+      <path d="M53 83 Q60 88 67 83" stroke="#7b6a58" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

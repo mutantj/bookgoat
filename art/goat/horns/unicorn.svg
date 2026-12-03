@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="496" height="464" viewBox="0 0 124 116" xmlns="http://www.w3.org/2000/svg" data-label="Unicorn">
+  <g data-layer="horns">
+    <path d="M53.5 31 L 60 2 L 66.5 31 Z" fill="#f7e7a8" stroke="#b9922f" stroke-width="1.4"/>
+    <path d="M55.2 24.5 l9.4 -3.2 M56.6 17.5 l6.8 -2.4 M58 10.6 l4 -1.4" stroke="#b9922f" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>
