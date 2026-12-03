@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="496" height="464" viewBox="0 0 124 116" xmlns="http://www.w3.org/2000/svg" data-label="Curled">
+  <g data-layer="horns">
+    <path d="M50 35 C 40 10, 20 6, 12 20 C 22 15, 35 20, 44 39 Z" fill="#dccdb0" stroke="#9c8b6d" stroke-width="1.5"/>
+    <path d="M70 35 C 80 10, 100 6, 108 20 C 98 15, 85 20, 76 39 Z" fill="#dccdb0" stroke="#9c8b6d" stroke-width="1.5"/>
+    <path d="M30 22 l5 4 M24 18 l4 5 M90 22 l-5 4 M96 18 l-4 5" stroke="#9c8b6d" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

@@ -51,6 +51,7 @@ export interface Enemy {
   art: string;
   /** Tints the art (degrees). */
   hue?: number;
+  /** What the enemy says, or the story line before a stage. {goat} becomes the player's goat's name. */
   taunt: string;
   powers: EnemyPower[];
   /** The first battle walks through the mechanics step by step. */
@@ -170,7 +171,7 @@ const SWAMP: EnemyLook[] = [
     name: 'Mire Toad',
     key: 'mireToad',
     art: bogSvg,
-    taunt: 'Rapunzel squelches into the swamp, still sore from the trolls…',
+    taunt: '{goat} squelches into the swamp, still sore from the trolls…',
   },
   {
     name: 'Bog Lurker',

@@ -1,9 +1,7 @@
-// Rapunzel: an original goat with a long golden braid. The drawing lives in art/rapunzel.svg
-// (edit it in Inkscape); parts with class jaw, lid, pupil, ear-l and sweat are animated in style.css.
-import rapunzelSvg from '../../art/rapunzel.svg?raw';
-
-// Drop the XML declaration and any comments so the file can be inlined into the page.
-const GOAT_SVG = rapunzelSvg.replace(/<\?xml[^>]*\?>|<!--[\s\S]*?-->/g, '').trim();
+// The player's goat, put together from the parts in art/goat/ (see goatParts.ts); Rapunzel unless changed in the goat
+// creator. Parts with class jaw, mouth, lid, pupil, ear-l and sweat are animated in style.css.
+import { buildGoatSvg } from './goatParts';
+import { loadLook, onLookChange, type GoatLook } from './look';
 
 let instances = 0;
 /** Ids must be unique per page, so each copy of the goat gets its own prefix on ids and #references. */
@@ -12,12 +10,19 @@ function withUniqueIds(svg: string): string {
   return svg.replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`).replace(/(url\(#|href="#)([^)"]+)/g, `$1${prefix}$2`);
 }
 
+/** The goat's SVG markup for a look, ready to put on the page. */
+export function goatMarkup(look: GoatLook): string {
+  return withUniqueIds(buildGoatSvg(look, `${look.name} the goat`));
+}
+
 export type GoatMood = 'idle' | 'chew' | 'cheer' | 'worried' | 'sad';
 
 export class Goat {
   private timer = 0;
-  constructor(private el: HTMLElement) {
-    el.innerHTML = withUniqueIds(GOAT_SVG);
+  /** With a look, this goat always wears it (the creator's choice tiles); without one, it follows the player's goat. */
+  constructor(private el: HTMLElement, look?: GoatLook) {
+    el.innerHTML = goatMarkup(look ?? loadLook());
+    if (!look) onLookChange((l) => (el.innerHTML = goatMarkup(l)));
   }
   /** Short one-off reaction. */
   react(mood: 'chew' | 'cheer') {

@@ -10,6 +10,7 @@ import { Rng } from '../engine/rng';
 import type { GemKind } from '../engine/rules';
 import { dict } from '../modes/mode';
 import { Goat } from '../ui/goat';
+import { goatName } from '../ui/look';
 import { STAGES, firstBattle, stagesFor, unlockedBefore, type Enemy } from './enemies';
 import { TUTORIAL, TUTORIAL_BOARD, TUTORIAL_DONE, TUTORIAL_REFILLS, type TutorialStep } from './tutorial';
 import { SIZE, better, damageFor, gemTile, gemsOn, makeBoard, num, placeGems, refill, smashTile, tilesFor, type BestWord, type Bests, type Board, type PlacedGem } from './rules';
@@ -312,6 +313,8 @@ export function createAdventure(host: AdventureHost) {
 
   /* ---------- Battle ---------- */
 
+  const tauntOf = (e: Enemy) => e.taunt.replace('{goat}', goatName());
+
   function say(text: string) {
     $('adv-bubble').textContent = text;
   }
@@ -458,7 +461,7 @@ export function createAdventure(host: AdventureHost) {
         pop('hero', `+${heal}`, 'heal');
         goat.react('cheer');
       });
-    if (heal > 0) say(`${w.toUpperCase()}! Overkill: Rapunzel gets ${heal} health back!`);
+    if (heal > 0) say(`${w.toUpperCase()}! Overkill: ${goatName()} gets ${heal} health back!`);
 
     // The used tiles are gone for good: the columns fall and new letters drop in on top.
     const created = refill(board, used, makeTile);
@@ -581,7 +584,7 @@ export function createAdventure(host: AdventureHost) {
       const carry = { hp: e.tutorial ? TUNING.hero.hp : heroHp, artifacts, gems: carriedGems(), bests };
       saveArtifacts(artifacts);
       saveRun({ stage, difficulty, battle: battle + 1, startHp: carry.hp, chapterHp, chapterArtifacts, startArtifacts: artifacts, startGems: carry.gems, chapterGems, startBests: bests, chapterBests });
-      const text = e.tutorial ? 'Time for a real fight.' : `The ${e.name} slinks away. Rapunzel goes on with ${heroHp}/${TUNING.hero.hp} health.`;
+      const text = e.tutorial ? 'Time for a real fight.' : `The ${e.name} slinks away. ${goatName()} goes on with ${heroHp}/${TUNING.hero.hp} health.`;
       window.setTimeout(() => showResult(e.tutorial ? 'Tutorial done!' : 'Victory!', text, 'Next battle', () => startBattle(stage, battle + 1, carry)), 700);
       return;
     }
@@ -601,7 +604,7 @@ export function createAdventure(host: AdventureHost) {
     const nextBests: Bests = { run: bests.run };
     saveRun({ stage: to, difficulty, battle: 0, startHp: hp, chapterHp: hp, chapterArtifacts: artifacts, startArtifacts: artifacts, startGems: gems, chapterGems: gems, startBests: nextBests, chapterBests: nextBests });
     const go = () => startBattle(to, 0, { hp, artifacts, gems, bests: nextBests });
-    const cleared = `<p>Rapunzel made it through ${here.name}. Next: ${next.name}.</p>${bestWordHtml('Best word of the chapter', bests.chapter)}`;
+    const cleared = `<p>${goatName()} made it through ${here.name}. Next: ${next.name}.</p>${bestWordHtml('Best word of the chapter', bests.chapter)}`;
     const discovered = () => {
       const info = ARTIFACTS[reward!];
       showResult(
@@ -623,7 +626,7 @@ export function createAdventure(host: AdventureHost) {
     if (!beaten.includes(difficulty)) saveBeaten([...beaten, difficulty]);
     saveRun(null); // coming back after closing the game asks for a difficulty
     const text =
-      `<p>Rapunzel beat the ${e.name} on ${DIFFICULTY[difficulty].label} and made it through the mountains!</p>` +
+      `<p>${goatName()} beat the ${e.name} on ${DIFFICULTY[difficulty].label} and made it through the mountains!</p>` +
       (unlocks ? `<p class="adv-result-name">${DIFFICULTY[next].label} is unlocked!</p>` : '') +
       bestWordHtml('Best word of the adventure', bests.run);
     window.setTimeout(() => showResult('The adventure is won!', text, 'Play again', () => chooseDifficulty()), 700);
@@ -636,7 +639,7 @@ export function createAdventure(host: AdventureHost) {
     saveArtifacts(startArtifacts);
     saveRun({ stage, difficulty, battle, startHp, chapterHp, chapterArtifacts, startArtifacts, startGems, chapterGems, startBests, chapterBests });
     const retry = { hp: startHp, artifacts: startArtifacts, gems: startGems, bests: startBests };
-    window.setTimeout(() => showResult('Rapunzel needs a rest', `The ${enemy().name} wins this time.`, 'Try again', () => startBattle(stage, battle, retry)), 700);
+    window.setTimeout(() => showResult(`${goatName()} needs a rest`, `The ${enemy().name} wins this time.`, 'Try again', () => startBattle(stage, battle, retry)), 700);
   }
 
   /**
@@ -681,7 +684,7 @@ export function createAdventure(host: AdventureHost) {
     $('adv-stage').textContent = here.name;
     screen.dataset.biome = here.biome;
     $('adv-skip').hidden = !e.tutorial;
-    say(e.tutorial ? TUTORIAL[0].say : e.taunt);
+    say(e.tutorial ? TUTORIAL[0].say : tauntOf(e));
     fillBoard(e.tutorial ? TUTORIAL_BOARD : undefined);
     // Carried gems go back in their places. A gem is never a letter this enemy hexes or freezes, so such a gem gets a
     // fresh letter (it keeps its kind).
@@ -696,7 +699,7 @@ export function createAdventure(host: AdventureHost) {
   /** A card announces the boss and lists all its powers before the fight. */
   function bossIntro(e: Enemy) {
     const powers = e.powers.map((p) => `<li><b>${p.name}</b> ${p.text}</li>`).join('');
-    showResult('A boss approaches!', `<p class="adv-result-name">${e.name}</p><p>“${e.taunt}”</p><ul class="adv-boss-powers">${powers}</ul>`, 'Fight!', () => {}, inlineSvg(e.art));
+    showResult('A boss approaches!', `<p class="adv-result-name">${e.name}</p><p>“${tauntOf(e)}”</p><ul class="adv-boss-powers">${powers}</ul>`, 'Fight!', () => {}, inlineSvg(e.art));
   }
 
   /** A word as it was played, for the win cards: its tiles (gems in their colours), the artifacts that boosted it and its damage. */
@@ -898,6 +901,9 @@ export function createAdventure(host: AdventureHost) {
     open() {
       screen.hidden = false;
       $('adv-result').hidden = true;
+      // The goat's name can change in the goat creator between visits.
+      $('adv-hero-name').textContent = goatName();
+      $('adv-hero-hp-bar').setAttribute('aria-label', `${goatName()}'s health`);
       closeMenu();
       if (!resume()) chooseDifficulty();
     },

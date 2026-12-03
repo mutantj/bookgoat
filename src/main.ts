@@ -3,6 +3,7 @@ import type { Game, TurnResult } from './engine/game';
 import { isAdjacent, samePos, type Pos, type Tile } from './engine/board';
 import { GEM_KINDS, RULES, type GemKind } from './engine/rules';
 import { Goat } from './ui/goat';
+import { goatName } from './ui/look';
 import { addScore, loadGame, loadInitials, loadScores, saveInitials } from './ui/storage';
 import { TOP, fetchTop, flushPending, leaderboardEnabled, pendingCount, postScore, qualifies, type OnlineScore } from './ui/leaderboard';
 import type { EndReason, GameMode, ModeHost, ModeId } from './modes/mode';
@@ -228,7 +229,7 @@ function renderSelection() {
     wordEl.innerHTML = '&nbsp;';
     ptsEl.textContent = '';
     feed.disabled = true;
-    feed.textContent = 'Feed Rapunzel';
+    feed.textContent = `Feed ${goatName()}`;
     return;
   }
   const pv = game.preview(selection);
@@ -237,7 +238,7 @@ function renderSelection() {
   wordEl.classList.add(pv.valid ? 'valid' : 'invalid');
   ptsEl.textContent = pv.valid ? `${pv.points} pts` : pv.length < RULES.minWordLength ? '' : 'not a word';
   feed.disabled = !pv.valid || busy;
-  feed.textContent = pv.valid ? `Feed · ${pv.points}` : 'Feed Rapunzel';
+  feed.textContent = pv.valid ? `Feed · ${pv.points}` : `Feed ${goatName()}`;
 }
 
 function renderHud() {
@@ -257,7 +258,7 @@ function renderHud() {
   $('stat-words').textContent = String(s.wordsPlayed);
   $('history').innerHTML = s.history.length
     ? s.history.map((h) => `<li>${h.word}<span>${h.points}</span></li>`).join('')
-    : '<li class="empty">Words you feed Rapunzel show up here.</li>';
+    : `<li class="empty">Words you feed ${goatName()} show up here.</li>`;
   const danger = game.danger();
   boardEl.style.setProperty('--heat', String(Math.max(0, danger - 0.3) * 1.2));
   goat.setWorried(danger >= 0.75 && !s.gameOver);
@@ -787,7 +788,7 @@ function showHelp() {
     'How to play',
     `<ul>
       <li>Drag across touching letters, or tap them one by one, to spell a word of 3+ letters.</li>
-      <li>Tap the last letter again, or press <b>Feed</b> to feed the word to Rapunzel.</li>
+      <li>Tap the last letter again, or press <b>Feed</b> to feed the word to ${goatName()}.</li>
       <li>Longer words and rare letters score more. <b>Qu</b> counts as two letters.</li>
       <li>Long words leave gems that multiply your next word: ${gem('green')}6 ${gem('gold')}7 ${gem('sapphire')}8 ${gem('diamond')}9 ${gem('crystal')}10+ letters.</li>
       <li><b style="color:#c4320f">Burning tiles</b> burn the tile below each turn. Use them in a word to put them out. If one reaches the bottom, the game ends.</li>

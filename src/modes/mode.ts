@@ -2,6 +2,7 @@ import enableText from '../data/enable1.txt?raw';
 import bonusText from '../data/bonus.txt?raw';
 import { dictionaryFromText, wordsFromText } from '../engine/dictionary';
 import { Game, type GameOptions, type GameState, type TurnResult } from '../engine/game';
+import { goatName } from '../ui/look';
 
 export type ModeId = 'classic' | 'blitz';
 export type EndReason = 'fire' | 'time';
@@ -52,5 +53,5 @@ export interface GameMode {
 
 export const wordsFed = (game: Game) => {
   const n = game.state.wordsPlayed;
-  return `fed Rapunzel ${n} word${n === 1 ? '' : 's'}`;
+  return `fed ${goatName()} ${n} word${n === 1 ? '' : 's'}`;
 };

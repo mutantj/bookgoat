@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The goat's head, cheeks, muzzle and sweat drop. Every look uses it. Parts in the slot folders beside it
+     (horns/, eyes/, …) are drawn on the same 124×116 canvas, so they line up when the game stacks them.
+     Classes fur, fur-shade, fur-line, muzzle, muzzle-line and chin take the chosen fur colour. -->
+<svg width="496" height="464" viewBox="0 0 124 116" xmlns="http://www.w3.org/2000/svg" data-label="Goat">
+  <g data-layer="head">
+    <path class="fur fur-line" d="M60 29 C 83 29, 87 51, 81 70 C 77 84, 70 92, 60 92 C 50 92, 43 84, 39 70 C 33 51, 37 29, 60 29 Z" fill="#f6f1e8" stroke="#b9ad98" stroke-width="1.5"/>
+    <circle cx="45" cy="70" r="5" fill="#f7c1c9" opacity="0.7"/>
+    <circle cx="75" cy="70" r="5" fill="#f7c1c9" opacity="0.7"/>
+  </g>
+  <g data-layer="muzzle">
+    <ellipse class="muzzle muzzle-line" cx="60" cy="77" rx="13.5" ry="10" fill="#ebdfcd" stroke="#c4b49b" stroke-width="1"/>
+    <ellipse cx="55.5" cy="75" rx="2" ry="1.4" fill="#7b6a58"/>
+    <ellipse cx="64.5" cy="75" rx="2" ry="1.4" fill="#7b6a58"/>
+  </g>
+  <g data-layer="sweat">
+    <path class="sweat" d="M86 38 q4 6 0 9 q-4 -3 0 -9 z" fill="#8fd3ff" stroke="#3d8fc4" stroke-width="0.8"/>
+  </g>
+</svg>
