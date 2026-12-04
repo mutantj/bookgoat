@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FUR, LAYERS, PARTS, SLOTS, buildGoatSvg, layersOf } from './goatParts';
-import { DEFAULT_LOOK, NAME_MAX, cleanLook, cleanName } from './look';
+import { DEFAULT_LOOK, NAME_MAX, cleanLook, cleanName, voiceRate } from './look';
 
 /** How many elements carry this class. */
 const count = (svg: string, cls: string) => [...svg.matchAll(/\bclass="([^"]*)"/g)].filter((m) => m[1].split(/\s+/).includes(cls)).length;
@@ -61,6 +61,16 @@ describe('saved look', () => {
     expect(cleanLook({ horns: 'antlers', eyes: 42, fur: 'plaid' })).toEqual(DEFAULT_LOOK);
     const other = PARTS.horns.find((p) => p.id !== DEFAULT_LOOK.horns)!.id;
     expect(cleanLook({ horns: other, fur: 'black' })).toEqual({ ...DEFAULT_LOOK, horns: other, fur: 'black' });
+  });
+
+  it('keeps a known voice, and gives Rapunzel’s to anything else', () => {
+    expect(cleanLook({ voice: 'low' }).voice).toBe('low');
+    expect(cleanLook({ voice: 'squeaky' }).voice).toBe('normal');
+    expect(cleanLook({}).voice).toBe('normal'); // looks saved before voices
+    expect(voiceRate('high')).toBeGreaterThan(1);
+    expect(voiceRate('normal')).toBe(1);
+    expect(voiceRate('low')).toBeLessThan(1);
+    expect(voiceRate(undefined)).toBe(1);
   });
 
   it('tidies the name', () => {

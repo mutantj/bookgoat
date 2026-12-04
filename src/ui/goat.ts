@@ -23,12 +23,16 @@ export class Goat {
   /** With a look, this goat always wears it (the creator's choice tiles); without one, it follows the player's goat. */
   constructor(private el: HTMLElement, look?: GoatLook) {
     this.wear(look);
-    if (!look) onLookChange((l) => !this.fixed && (el.innerHTML = goatMarkup(l)));
+    if (!look) onLookChange((l) => !this.fixed && this.draw(l));
   }
   /** Change into a fixed look (another player's goat), or with none, back to following the player's goat. */
   wear(look?: GoatLook) {
     this.fixed = look;
-    this.el.innerHTML = goatMarkup(look ?? loadLook());
+    this.draw(look ?? loadLook());
+  }
+  private draw(look: GoatLook) {
+    this.el.innerHTML = goatMarkup(look);
+    this.el.dataset.voice = look.voice; // voice lines spoken by this goat play in its voice (src/ui/voice.ts)
   }
   /** Short one-off reaction. */
   react(mood: 'chew' | 'cheer') {

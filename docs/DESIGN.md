@@ -98,10 +98,11 @@ Rapunzel fights enemies above a 4×4 board, on one portrait screen.
 Players make their own goat, and it replaces Rapunzel everywhere: on the home screen and in Classic, Blitz, Adventure and Friends. In Friends, the second seat's goat keeps its colour shift, so the two seats still look different. Rapunzel is the starting look.
 
 - **Opening it:** tap the goat on the home screen, or press **Customise your goat** under the mode buttons.
-- **Choices:** horns, eyes, mouth, ears, hair, fur colour and one extra (a hat, glasses and so on). Each choice is a tile showing a little goat wearing it. Eye and mouth tiles zoom in on that part.
+- **Choices:** horns, eyes, mouth, ears, hair, fur colour, one extra (a hat, glasses and so on) and a voice. Each choice is a tile showing a little goat wearing it. Eye and mouth tiles zoom in on that part.
+- **Voice:** High, Normal (Rapunzel's) or Low. A voice plays her lines faster and higher, or slower and deeper (`VOICES` in `src/ui/look.ts`: 1.25×, 1× and 0.8×), and her jaw keeps in step. Picking a voice, or tapping the chosen one again, makes the big goat say the greeting in it. Every line a goat says is in its own voice, so in Friends the bot (High) sounds different from you.
 - **Cost:** every part is free from the start. Nothing to unlock.
 - **Name:** up to 12 characters. An empty name means Rapunzel. The name replaces "Rapunzel" in the game's text: the Feed button, the word list, the help screen, the end-of-game summary and Adventure's health bar and messages. The voice lines and app icons stay Rapunzel's.
-- **Buttons:** **Surprise me** picks random parts and fur (the name stays). **Reset to Rapunzel** puts everything back, name included. **Done** returns home.
+- **Buttons:** **Surprise me** picks random parts, fur and voice (the name stays). **Reset to Rapunzel** puts everything back, name included. **Done** returns home.
 - **Saving:** every pick is saved straight away (`bookgoat.goat.look.v1`, in `src/ui/look.ts`). A part that no longer exists falls back to Rapunzel's.
 
 **Art:** each choice is an SVG in `art/goat/<slot>/`, and a new file shows up in the creator by itself. `replacegraphics.md` explains layers, the animated parts and fur colours. The code is `src/ui/goatParts.ts` (stacking the parts) and `src/creator/` (the screen).

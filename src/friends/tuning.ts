@@ -38,6 +38,6 @@ export const FRIENDS = {
     thinkMs: 900,
     letterMs: 220,
     /** Its goat, from the goat creator's parts, so it never looks like a copy of yours. */
-    look: { horns: 'tall', eyes: 'big', mouth: 'grin', ears: 'perky', hair: 'tuft', accessory: 'none', fur: 'grey', name: 'Bot' },
+    look: { horns: 'tall', eyes: 'big', mouth: 'grin', ears: 'perky', hair: 'tuft', accessory: 'none', fur: 'grey', voice: 'high', name: 'Bot' },
   },
 };

@@ -1,12 +1,24 @@
-// The player's goat: the parts picked in the goat creator and her name. Rapunzel is the starting look.
+// The player's goat: the parts picked in the goat creator, her voice and her name. Rapunzel is the starting look.
 import { DEFAULT_FUR, DEFAULT_PARTS, FUR, PARTS, SLOTS, type Parts } from './goatParts';
 
 export const DEFAULT_NAME = 'Rapunzel';
 /** Longest name the creator takes; long names would crowd the Feed button and Adventure's health bar. */
 export const NAME_MAX = 12;
 
-export type GoatLook = Parts & { name: string };
-export const DEFAULT_LOOK: GoatLook = { ...DEFAULT_PARTS, fur: DEFAULT_FUR, name: DEFAULT_NAME };
+/**
+ * Voices: how fast her voice lines play. Faster is higher and slower is deeper, like a tape sped up or slowed down, and
+ * her jaw keeps in step. Normal is Rapunzel's.
+ */
+export const VOICES = [
+  { id: 'high', label: 'High', rate: 1.25 },
+  { id: 'normal', label: 'Normal', rate: 1 },
+  { id: 'low', label: 'Low', rate: 0.8 },
+] as const;
+export type VoiceId = (typeof VOICES)[number]['id'];
+export const voiceRate = (id: string | undefined) => VOICES.find((v) => v.id === id)?.rate ?? 1;
+
+export type GoatLook = Parts & { name: string; voice: VoiceId };
+export const DEFAULT_LOOK: GoatLook = { ...DEFAULT_PARTS, fur: DEFAULT_FUR, voice: 'normal', name: DEFAULT_NAME };
 
 const KEY = 'bookgoat.goat.look.v1';
 
@@ -21,6 +33,7 @@ export function cleanLook(raw: unknown): GoatLook {
   const look = { ...DEFAULT_LOOK, name: cleanName(r.name) };
   for (const slot of SLOTS) if (PARTS[slot].some((p) => p.id === r[slot])) look[slot] = r[slot] as string;
   if (FUR.some((f) => f.id === r.fur)) look.fur = r.fur as string;
+  if (VOICES.some((v) => v.id === r.voice)) look.voice = r.voice as VoiceId;
   return look;
 }
 
