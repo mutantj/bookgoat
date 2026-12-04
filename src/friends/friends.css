@@ -3,9 +3,17 @@
   --p0: #ff9a3c; /* Player 1: orange */
   --p1: #ff5fa8; /* Player 2: pink */
   --cols: 5;
-  /* No side panels, so the tiles can use the width: the screen less its padding, the board's padding and the gaps. */
-  --s: max(40px, min(calc((min(100vw, 492px) - 44px - (var(--cols) - 1) * 6px) / var(--cols)), 72px, calc((100vh - 420px) / 4)));
-  --s: max(40px, min(calc((min(100vw, 492px) - 44px - (var(--cols) - 1) * 6px) / var(--cols)), 72px, calc((100svh - 420px) / 4)));
+  /* Tiles: no side panels, so they could use the width (the screen less its padding, the board's padding and the gaps),
+     but they stop at 56px so the goats get about 40% of a phone screen. */
+  --s: max(40px, min(calc((min(100vw, 492px) - 44px - (var(--cols) - 1) * 6px) / var(--cols)), 56px, calc((100vh - 480px) / 4)));
+  --s: max(40px, min(calc((min(100vw, 492px) - 44px - (var(--cols) - 1) * 6px) / var(--cols)), 56px, calc((100svh - 480px) / 4)));
+}
+/* Bigger goats to fill the bigger arena: each takes up to half its width, and grows with the arena's height. */
+.friends .adv-fighter {
+  width: min(48%, 220px);
+}
+.friends .adv-sprite {
+  width: min(100%, 210px, 72cqh);
 }
 .friends .adv-board {
   grid-template-columns: repeat(var(--cols), var(--s));
