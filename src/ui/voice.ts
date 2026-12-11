@@ -1,5 +1,6 @@
 // Voice lines move Rapunzel's jaw with the sound. Each one has a jaw track made ahead of time (src/ui/jaw.ts);
 // while the clip plays, the frame for its current time sets --jaw on the goat, and style.css opens the jaw that far.
+// She also hops as she starts a line (the same hop as Goat.react('cheer')), so her head moves while she talks.
 import type { JawTrack } from './jaw';
 import { voiceRate } from './look';
 
@@ -8,6 +9,25 @@ function useVoice(goatEl: HTMLElement, audio: HTMLAudioElement) {
   const a = audio as HTMLAudioElement & { webkitPreservesPitch?: boolean; mozPreservesPitch?: boolean };
   a.preservesPitch = a.webkitPreservesPitch = a.mozPreservesPitch = false; // let the pitch move with the speed
   a.playbackRate = voiceRate(goatEl.dataset.voice);
+}
+
+/**
+ * The goat hops once, using the `cheer` class like Goat.react. It lasts until the hop ends, not as long as the line, because a
+ * short line would otherwise cut the hop off mid-air. A hop already under way (the creator cheers as it speaks) is left alone.
+ */
+function hop(goatEl: HTMLElement) {
+  if (goatEl.classList.contains('cheer')) return;
+  void goatEl.offsetWidth; // start the animation fresh
+  goatEl.classList.add('cheer');
+  // Wait for the hop to finish rather than a fixed time: Goat.react may restart it meanwhile, and a timer would cut that short.
+  const done = (e?: AnimationEvent) => {
+    if (e && e.animationName !== 'hop') return;
+    clearTimeout(fallback);
+    goatEl.removeEventListener('animationend', done);
+    goatEl.classList.remove('cheer');
+  };
+  const fallback = window.setTimeout(done, 3000); // in case the hop never runs (the goat is hidden)
+  goatEl.addEventListener('animationend', done);
 }
 
 /** Move `goatEl`'s jaw along `track` while `audio` plays, until it ends, pauses or fails. */
@@ -26,6 +46,7 @@ function driveJaw(goatEl: HTMLElement, audio: HTMLAudioElement, track: JawTrack)
   };
   for (const type of ['pause', 'ended', 'error']) audio.addEventListener(type, stop);
   goatEl.classList.add('speaking');
+  hop(goatEl);
   tick();
 }
 
