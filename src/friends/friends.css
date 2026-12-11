@@ -72,10 +72,11 @@
   scale: -1 1;
 }
 
-/* A gem's owner: a ring in their colour round the tile and a small dot in the bottom-left corner. */
+/* A gem's owner: a ring in their colour just inside the tile's edge, and a small dot in the bottom-left corner. The ring
+   stays inside the tile because Safari can leave a ring painted outside a tile behind after the tile is used. */
 .friends .tile[data-owner] .tile-face {
   outline: 3px solid var(--owner);
-  outline-offset: 1px;
+  outline-offset: -3px;
 }
 .friends .tile[data-owner='0'] .tile-face {
   --owner: var(--p0);
