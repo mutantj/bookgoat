@@ -800,6 +800,27 @@ function showHelp() {
   );
 }
 
+/** The people who made Bookgoat, shown when you tap the version number on the home screen. */
+const CREDITS = [
+  { name: 'Justin Martin', roles: 'Design, Testing, Tuning' },
+  { name: 'Kieran Martin', roles: 'Voice Lines, Testing, Design' },
+  { name: 'Liv Martin', roles: 'Testing' },
+  { name: 'Angeline Martin', roles: 'Testing, Inspiration' },
+  { name: 'Claude', roles: 'Code Support' },
+];
+function showCredits() {
+  const close = () => {
+    hideOverlay();
+    $('splash-version').focus(); // stay on the home screen
+  };
+  showOverlay(
+    'Credits',
+    `<p>Thank you to everyone who helped make Bookgoat!</p>
+    <ul class="credits">${CREDITS.map((c) => `<li><b>${c.name}</b><span>${c.roles}</span></li>`).join('')}</ul>`,
+    [{ label: 'Close', primary: true, run: close }],
+  );
+}
+
 function confirmNewGame(then?: () => void) {
   const start = () => {
     newGame();
@@ -970,6 +991,7 @@ void flushPending();
 window.addEventListener('online', () => void flushPending());
 
 $('splash-version').textContent = `v${__APP_VERSION__}`;
+$('splash-version').addEventListener('click', showCredits); // the only way to the credits
 setupHome();
 $('btn-start').focus();
 playWelcome();

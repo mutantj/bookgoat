@@ -733,10 +733,21 @@ body {
   flex-direction: column;
   gap: 10px;
 }
+/* The version number is also the button for the credits, so it stays small text but is easy to tap. */
 .splash-version {
   margin: 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
   color: var(--mist);
+  font: inherit;
   font-size: 0.8rem;
+  cursor: pointer;
+}
+.splash-version:focus-visible {
+  outline: 3px solid var(--marigold);
+  outline-offset: 2px;
 }
 .splash .btn {
   min-width: 160px;
@@ -938,6 +949,22 @@ body {
 .entry-form input:focus {
   outline: 3px solid var(--marigold);
   outline-offset: 1px;
+}
+.card .credits {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.card .credits li {
+  display: flex;
+  flex-direction: column;
+}
+.card .credits span {
+  color: #5b6b68;
+  font-size: 0.9rem;
 }
 .lb-note {
   color: #5b6b68;
