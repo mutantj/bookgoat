@@ -8,9 +8,14 @@
     </g>
     <g class="jaw">
       <path d="M53 83 Q60 88 67 83" stroke="#7b6a58" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <rect x="56.8" y="84.8" width="3.2" height="4.4" rx="0.6" fill="#fffdf6" stroke="#8c7f6a" stroke-width="0.8"/>
-      <rect x="60" y="84.8" width="3.2" height="4.4" rx="0.6" fill="#fffdf6" stroke="#8c7f6a" stroke-width="0.8"/>
       <path class="chin fur-line" d="M54 89 Q60 108 66 89 Z" fill="#e9dfcd" stroke="#b9ad98" stroke-width="1.2"/>
     </g>
+    <!-- The teeth hang from the top lip, outside the jaw. When she opens her mouth, style.css lifts them to its top edge. -->
+    <g class="teeth">
+      <rect x="56.8" y="83.6" width="3.2" height="4.4" rx="0.6" fill="#fffdf6" stroke="#8c7f6a" stroke-width="0.8"/>
+      <rect x="60" y="83.6" width="3.2" height="4.4" rx="0.6" fill="#fffdf6" stroke="#8c7f6a" stroke-width="0.8"/>
+    </g>
+    <!-- The top lip, like the top of the toothy grin, only shows while her mouth is shut. -->
+    <path class="top-lip" d="M51.5 82 Q60 85.5 68.5 82" stroke="#7b6a58" stroke-width="1.6" fill="none" stroke-linecap="round"/>
   </g>
 </svg>

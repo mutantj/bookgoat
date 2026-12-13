@@ -7,8 +7,12 @@
       <ellipse cx="60" cy="87.6" rx="3.6" ry="1.7" fill="#e8838f"/>
     </g>
     <g class="jaw">
-      <path d="M51.5 82 Q60 91.5 68.5 82 Q60 85.5 51.5 82 Z" fill="#fffdf6" stroke="#7b6a58" stroke-width="1.2" stroke-linejoin="round"/>
-      <path d="M56 84.2 l0.4 2.6 M60 84.9 v3 M64 84.2 l-0.4 2.6" stroke="#c4b49b" stroke-width="0.7" fill="none"/>
+      <!-- A plain lip under the grin. The grin (talk-hide) is hidden while she talks or opens wide, and this lip shows instead. -->
+      <path d="M53 83 Q60 88 67 83" stroke="#7b6a58" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <g class="talk-hide">
+        <path d="M51.5 82 Q60 91.5 68.5 82 Q60 85.5 51.5 82 Z" fill="#fffdf6" stroke="#7b6a58" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M56 84.2 l0.4 2.6 M60 84.9 v3 M64 84.2 l-0.4 2.6" stroke="#c4b49b" stroke-width="0.7" fill="none"/>
+      </g>
       <path class="chin fur-line" d="M54 89 Q60 108 66 89 Z" fill="#e9dfcd" stroke="#b9ad98" stroke-width="1.2"/>
     </g>
   </g>

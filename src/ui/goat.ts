@@ -15,6 +15,14 @@ export function goatMarkup(look: GoatLook): string {
   return withUniqueIds(buildGoatSvg(look, `${look.name} the goat`));
 }
 
+/** Her open mouth has just shut: slide the top lip and any teeth on it down into place (the closing class in style.css). */
+export function settleMouth(goatEl: HTMLElement) {
+  goatEl.classList.remove('closing');
+  void goatEl.offsetWidth; // restart the animation
+  goatEl.classList.add('closing');
+  window.setTimeout(() => goatEl.classList.remove('closing'), 200);
+}
+
 export type GoatMood = 'idle' | 'chew' | 'cheer' | 'worried' | 'sad';
 
 export class Goat {
@@ -44,8 +52,10 @@ export class Goat {
   }
   /** Mouth wide open, waiting for tiles to fly in. */
   openMouth(on: boolean) {
+    const wasOpen = this.el.classList.contains('mouth-open');
     this.el.classList.toggle('mouth-open', on);
     if (!on) this.el.classList.remove('bite');
+    if (wasOpen && !on) settleMouth(this.el);
   }
   /** One quick chomp on whatever just arrived. */
   bite() {

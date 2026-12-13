@@ -8,8 +8,11 @@
     </g>
     <g class="jaw">
       <path class="chin fur-line" d="M54 89 Q60 108 66 89 Z" fill="#e9dfcd" stroke="#b9ad98" stroke-width="1.2"/>
-      <path d="M60.5 84.6 q0 6.4 3.6 6.4 q3.4 0 2.6 -7.4 z" fill="#e8838f" stroke="#b85462" stroke-width="0.9" stroke-linejoin="round"/>
-      <path d="M63.4 86 v3" stroke="#b85462" stroke-width="0.7" stroke-linecap="round"/>
+      <!-- talk-hide: the tongue is hidden while she talks or opens wide, so it doesn't slide down onto her chin. -->
+      <g class="talk-hide">
+        <path d="M60.5 84.6 q0 6.4 3.6 6.4 q3.4 0 2.6 -7.4 z" fill="#e8838f" stroke="#b85462" stroke-width="0.9" stroke-linejoin="round"/>
+        <path d="M63.4 86 v3" stroke="#b85462" stroke-width="0.7" stroke-linecap="round"/>
+      </g>
       <path d="M53 83 Q60 88 67 83" stroke="#7b6a58" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     </g>
   </g>

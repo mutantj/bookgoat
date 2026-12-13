@@ -2,6 +2,7 @@
 // while the clip plays, the frame for its current time sets --jaw on the goat, and style.css opens the jaw that far.
 // She also hops as she starts a line (the same hop as Goat.react('cheer')), so her head moves while she talks.
 import type { JawTrack } from './jaw';
+import { settleMouth } from './goat';
 import { voiceRate } from './look';
 
 /** Play `audio` in `goatEl`'s voice: sped up and higher, or slowed down and deeper (VOICES in look.ts). */
@@ -40,8 +41,10 @@ function driveJaw(goatEl: HTMLElement, audio: HTMLAudioElement, track: JawTrack)
   };
   const stop = () => {
     cancelAnimationFrame(frame);
+    const open = parseFloat(goatEl.style.getPropertyValue('--jaw')) > 0;
     goatEl.classList.remove('speaking');
     goatEl.style.setProperty('--jaw', '0');
+    if (open) settleMouth(goatEl); // the line ended mid-word: shut her mouth smoothly
     for (const type of ['pause', 'ended', 'error']) audio.removeEventListener(type, stop);
   };
   for (const type of ['pause', 'ended', 'error']) audio.addEventListener(type, stop);

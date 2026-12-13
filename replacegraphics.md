@@ -45,10 +45,15 @@ The game finds each moving part by its class. To set one, select the part, open 
 |---|---|---|---|
 | `jaw` | mouth | mouth and chin, as one group | wobbles when she chews or talks, drops when she opens wide. A beard goes inside it, so it moves too |
 | `mouth` | mouth | the open mouth (dark inside, pink tongue), behind the jaw | appears when tiles fly at her; the tiles aim for it |
+| `talk-hide` | mouth, optional | lip extras inside the jaw, like a tongue poking out or a grin's teeth | hidden while she talks or opens wide, so they don't slide down onto her chin. Put a plain lip under a grin so she still has one (see `grin.svg`) |
+| `teeth` | mouth, optional | teeth that hang from the upper lip, outside the jaw | jump to the top edge of the open mouth when she talks or opens wide, hidden while it opens or closes |
+| `top-lip` | mouth, optional | a top lip the teeth hang from, outside the jaw | only shown while her mouth is shut; slides down into place with the teeth as her mouth shuts |
 | `lid` | eyes | one closed eyelid per eye | hidden, briefly shown so she blinks |
 | `pupil` | eyes | one per eye | shrinks when she's worried |
 | `ear-l` | ears | the left ear, as a group | twitches now and then |
 | `sweat` | base | a sweat drop | only shown when she's in trouble |
+
+Teeth that hang from the upper lip, like `buck.svg`'s, go in their own group with class `teeth`, after the jaw instead of inside it. When she opens her mouth, the game moves them up 3.1 units to the top edge of the open mouth, hiding them while it opens or closes, so draw them with their tops at y=83.6 like the buck teeth, or ask Claude to change the lift.
 
 The tests (`npx vitest run`) check every choice still has one `jaw`, one `mouth`, two `lid`, two `pupil`, one `ear-l` and one `sweat`.
 
