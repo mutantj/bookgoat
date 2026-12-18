@@ -103,8 +103,29 @@ describe('difficulty', () => {
       const n = enemyTuning('bogLurker', d);
       expect(n.hp).toBe(Math.round(base.hp * DIFFICULTY[d].hp));
       expect(n.hit).toBe(Math.round(base.hit * DIFFICULTY[d].hit));
-      expect(n.powers).toEqual(base.powers);
+      expect(n.powers.slice(0, base.powers.length)).toEqual(base.powers);
     }
+    expect(enemyTuning('bogLurker', 'medium').powers).toEqual(TUNING.enemies.bogLurker.powers);
+  });
+
+  it('on Hard every Chapter 1 enemy has a shield, and the Swamp Hag keeps just her own', () => {
+    const shields = (d: 'easy' | 'hard') =>
+      stagesFor(d).flatMap((st) => st.enemies.filter((e) => e.powers.some((p) => p.shieldUp)).map((e) => e.name));
+    expect(shields('hard')).toEqual(['Mire Toad', 'Bog Lurker', 'Swamp Hag', 'Troll King']);
+    expect(shields('easy')).toEqual(['Swamp Hag', 'Troll King']);
+    for (const e of stagesFor('hard')[1].enemies) expect(e.powers.filter((p) => p.shieldUp).length, e.name).toBe(1);
+    expect(enemyTuning('swampHag', 'hard').powers).toEqual(TUNING.enemies.swampHag.powers);
+    expect(enemyTuning('mireToad', 'hard').powers.map((p) => p.name)).toEqual(['Slime', 'Swampy', 'Shield']);
+  });
+
+  it('on Hard every Chapter 2 enemy smashes tiles, and the Stone Giant keeps just his own Bash', () => {
+    const smashers = (d: 'easy' | 'hard') =>
+      stagesFor(d).flatMap((st) => st.enemies.filter((e) => e.powers.some((p) => p.smash)).map((e) => e.name));
+    expect(smashers('hard')).toEqual(['Pebble Golem', 'Boulder Brute', 'Stone Giant', 'Troll King']);
+    expect(smashers('easy')).toEqual(['Stone Giant', 'Troll King']);
+    for (const e of stagesFor('hard')[2].enemies) expect(e.powers.filter((p) => p.smash).length, e.name).toBe(1);
+    expect(enemyTuning('stoneGiant', 'hard').powers).toEqual(TUNING.enemies.stoneGiant.powers);
+    expect(enemyTuning('pebbleGolem', 'hard').powers.map((p) => p.name)).toEqual(['Hard shell', 'Avalanche', 'Bash']);
   });
 
   it('an override replaces numbers and powers for one enemy', () => {
@@ -114,7 +135,7 @@ describe('difficulty', () => {
       const toad = stagesFor('hard')[1].enemies[0];
       expect(toad.hp).toBe(99);
       expect(toad.hit).toBe(Math.round(TUNING.enemies.mireToad.hit * DIFFICULTY.hard.hit));
-      expect(toad.powers.map((p) => p.name)).toEqual(['Big slime']);
+      expect(toad.powers.map((p) => p.name)).toEqual(['Big slime', 'Shield']); // Hard's shield still comes on top
     } finally {
       DIFFICULTY.hard.overrides = overrides;
     }

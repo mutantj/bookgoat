@@ -158,6 +158,9 @@ export interface DifficultyTuning {
   /** Every enemy's health and hit are multiplied by these (and rounded), unless an override sets them. */
   hp: number;
   hit: number;
+  /** Powers the listed enemies get on top of their own, unless they already have one of that kind (the Swamp Hag
+   * already has a shield). Several groups, so each chapter can get its own. */
+  extraPowers: { enemies: EnemyKey[]; powers: PowerTuning[] }[];
   /** Changes for single enemies on this difficulty. A number set here is used as it is (not multiplied), and
    * `powers` replaces the enemy's whole list. For example: stoneGiant: { hp: 130, powers: [...] } */
   overrides: Partial<Record<EnemyKey, Partial<EnemyTuning>>>;
@@ -165,9 +168,22 @@ export interface DifficultyTuning {
 
 /** The difficulties offered when a new Adventure starts. Easy is TUNING.enemies as it is. */
 export const DIFFICULTY: Record<Difficulty, DifficultyTuning> = {
-  easy: { label: 'Easy', tutorial: true, carryGems: false, hp: 1, hit: 1, overrides: {} },
-  medium: { label: 'Medium', tutorial: false, carryGems: true, hp: 1.25, hit: 1.25, overrides: {} },
-  hard: { label: 'Hard', tutorial: false, carryGems: true, hp: 1.5, hit: 1.5, overrides: {} },
+  easy: { label: 'Easy', tutorial: true, carryGems: false, hp: 1, hit: 1, extraPowers: [], overrides: {} },
+  medium: { label: 'Medium', tutorial: false, carryGems: true, hp: 1.25, hit: 1.25, extraPowers: [], overrides: {} },
+  hard: {
+    label: 'Hard',
+    tutorial: false,
+    carryGems: true,
+    hp: 1.5,
+    hit: 1.5,
+    extraPowers: [
+      // Every enemy in the Murky Swamp (Chapter 1) raises a shield like the Swamp Hag's.
+      { enemies: ['mireToad', 'bogLurker', 'swampHag'], powers: [{ name: 'Shield', kind: 'shield', every: 3, less: 5 }] },
+      // Every enemy on the Stone Pass (Chapter 2) smashes tiles into rubble like the Stone Giant's Bash.
+      { enemies: ['pebbleGolem', 'boulderBrute', 'stoneGiant'], powers: [{ name: 'Bash', kind: 'smash', every: 2, max: 6 }] },
+    ],
+    overrides: {},
+  },
 };
 
 /** A letter's damage, a whole number. It's the same on every difficulty. */
@@ -182,11 +198,16 @@ export const isUnlocked = (d: Difficulty, beaten: Difficulty[]) => {
   return i <= 0 || beaten.includes(DIFFICULTIES[i - 1]);
 };
 
-/** An enemy's numbers and powers on a difficulty: the multipliers first, then any override. */
+/** An enemy's numbers and powers on a difficulty: the multipliers first, then any override, then the extra powers. */
 export function enemyTuning(key: EnemyKey, difficulty: Difficulty): EnemyTuning {
   const base: EnemyTuning = TUNING.enemies[key];
   const d = DIFFICULTY[difficulty];
-  return { hp: Math.round(base.hp * d.hp), hit: Math.round(base.hit * d.hit), powers: base.powers, ...d.overrides[key] };
+  const n: EnemyTuning = { hp: Math.round(base.hp * d.hp), hit: Math.round(base.hit * d.hit), powers: base.powers, ...d.overrides[key] };
+  const extra = d.extraPowers
+    .filter((g) => g.enemies.includes(key))
+    .flatMap((g) => g.powers)
+    .filter((x) => !n.powers.some((p) => p.kind === x.kind));
+  return extra.length ? { ...n, powers: [...n.powers, ...extra] } : n;
 }
 
 export function lengthMultiplier(length: number): number {

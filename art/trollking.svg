@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Placeholder final boss: the Troll King, facing left. A big troll with the Ember Troll's gold horns, a crown,
-     a mossy swamp cloak and stone fists, so he reads as all three chapters. Not tinted. -->
+     a mossy swamp cloak and stone fists, so he reads as all three chapters. Not tinted. He holds a lily pad up
+     in front of him: it's the `adv-guard` group, which lights up while his shield is up. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 116">
   <ellipse cx="62" cy="110" rx="48" ry="5" fill="#000" opacity="0.3"/>
   <!-- Swamp-moss cloak behind him -->
@@ -31,4 +32,10 @@
   <path d="M8 76 L14 64 L28 62 L34 72 L30 86 L14 88 Z" fill="#8f9aa8" stroke="#46505c" stroke-width="3" stroke-linejoin="round"/>
   <path d="M90 72 L96 62 L110 64 L116 76 L110 88 L94 86 Z" fill="#8f9aa8" stroke="#46505c" stroke-width="3" stroke-linejoin="round"/>
   <path d="M16 72 l10 -1 M14 80 l12 0 M98 72 l10 0 M98 80 l12 -1" stroke="#46505c" stroke-width="2" stroke-linecap="round"/>
+  <!-- Lily pad shield, held up in his front fist -->
+  <g class="adv-guard">
+    <path d="M19 86 L19 71 A15 15 0 1 0 24.6 72.1 Z" fill="#4f9a50" stroke="#24502a" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M19 86 L7 80 M19 86 L6 92 M19 86 L15 100 M19 86 L28 98 M19 86 L33 85" stroke="#24502a" stroke-width="1.3" stroke-linecap="round" opacity="0.6"/>
+    <circle cx="11" cy="76" r="4" fill="#f6b7d2" stroke="#b5527d" stroke-width="1.5"/>
+  </g>
 </svg>
