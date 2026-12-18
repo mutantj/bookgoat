@@ -861,10 +861,18 @@ export function createAdventure(host: AdventureHost) {
           host.home();
         },
       },
-      // Only on the dev server (npm run dev), never in a build: jump straight to the boss for testing.
-      ...(import.meta.env.DEV ? [{ label: 'Skip to boss (debug)', run: skipToBoss }] : []),
+      // Only on the dev server (npm run dev), never in a build: win this battle, or jump straight to the boss, for testing.
+      ...(import.meta.env.DEV ? [{ label: 'Win battle (debug)', run: winNow }, { label: 'Skip to boss (debug)', run: skipToBoss }] : []),
       { label: 'Keep playing', run: closeMenu },
     ]);
+  }
+
+  /** Debug: beat this enemy on the spot, through the normal win (the victory card, the save, a chapter's treasure). */
+  function winNow() {
+    closeMenu();
+    enemyHp = 0;
+    renderHealth();
+    win();
   }
 
   /** Debug: start the final boss with full health and every artifact won before it, charged. */
