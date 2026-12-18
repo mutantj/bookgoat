@@ -168,7 +168,7 @@ export interface DifficultyTuning {
 
 /** The difficulties offered when a new Adventure starts. Easy is TUNING.enemies as it is. */
 export const DIFFICULTY: Record<Difficulty, DifficultyTuning> = {
-  easy: { label: 'Easy', tutorial: true, carryGems: false, hp: 1, hit: 1, extraPowers: [], overrides: {} },
+  easy: { label: 'Easy', tutorial: true, carryGems: true, hp: 1, hit: 1, extraPowers: [], overrides: {} },
   medium: { label: 'Medium', tutorial: false, carryGems: true, hp: 1.25, hit: 1.25, extraPowers: [], overrides: {} },
   hard: {
     label: 'Hard',

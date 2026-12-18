@@ -793,7 +793,7 @@ export function createAdventure(host: AdventureHost) {
     const lines = [t.tutorial ? 'Starts with a short tutorial.' : 'No tutorial: straight to the first troll.'];
     const tougher = [t.hp > 1 && `have ${pct(t.hp)} more health`, t.hit > 1 && `hit ${pct(t.hit)} harder`].filter(Boolean);
     lines.push(tougher.length ? `Enemies ${tougher.join(' and ')}.` : 'Enemies at their gentlest.');
-    if (t.carryGems) lines.push('Gems left on the board carry into the next fight.');
+    if (t.carryGems && !DIFFICULTY.easy.carryGems) lines.push('Gems left on the board carry into the next fight.');
     return lines.join(' ');
   }
 

@@ -103,8 +103,8 @@ describe('carried gems', () => {
     expect([isUnlocked('medium', ['easy']), isUnlocked('hard', ['easy'])]).toEqual([true, false]);
     expect(isUnlocked('hard', ['easy', 'medium'])).toBe(true);
   });
-  it('only Medium and Hard carry gems', () => {
-    expect([DIFFICULTY.easy.carryGems, DIFFICULTY.medium.carryGems, DIFFICULTY.hard.carryGems]).toEqual([false, true, true]);
+  it('every difficulty carries gems', () => {
+    expect([DIFFICULTY.easy.carryGems, DIFFICULTY.medium.carryGems, DIFFICULTY.hard.carryGems]).toEqual([true, true, true]);
   });
 });
 
