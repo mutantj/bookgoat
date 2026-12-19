@@ -16,6 +16,7 @@ There are three modes: **Classic**, **Blitz** and **Adventure**. Adventure is be
   - Fires get more likely as the level goes up, and the board can hold 1 fire plus 1 more every 3 levels.
 - **Levels:** fill the hay bar to reach the next level; the target grows each level. Each level has a **bonus word** worth extra points.
 - The game is saved after every word, so Classic can be continued later. High scores are kept on the device.
+- **One screen, like Adventure:** the top bar (score, level, hay bar) ends in a gear button. Its menu shows the game's longest word, best word, words played and recent words, then **How to play**, **Leaderboard** (when the online boards are on), **New game**, **Go home** and **Keep playing**. Cards opened from the menu go back to it.
 
 ## Blitz
 
@@ -26,6 +27,7 @@ The same board and rules against a one-minute clock, after a 3-2-1 countdown. Se
 - Only 3-letter words can start a fire.
 - **Gem blasts:** a gem used in a word explodes and destroys the tiles around it. Blasted tiles score their letter values, gems caught in a blast explode too, and blasts put out fires. Green and gold reach 1 step, sapphire and diamond 2, crystal 3. Classic gems don't explode.
 - A round is never saved.
+- Opening the menu pauses the clock, and the board's letters (and the word being spelled) are hidden until she goes back to the game, so pausing can't be used to hunt for words. The gear does nothing during the 3-2-1 countdown.
 
 ## Online leaderboards
 

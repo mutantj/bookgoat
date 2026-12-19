@@ -27,6 +27,7 @@ import { loadEffect } from './ui/sound';
 import { isSpeaking, lipSync, speak } from './ui/voice';
 import type { JawTrack } from './ui/jaw';
 import leaderboardIcon from '../art/leaderboard.svg?raw';
+import gearIcon from '../art/gear.svg?raw';
 import { FEATURES } from './features';
 
 declare const __APP_VERSION__: string; // from package.json, see vite.config.ts
@@ -253,12 +254,6 @@ function renderHud() {
   const bw = $('bonus-word');
   bw.textContent = s.bonusWord;
   bw.classList.toggle('found', s.bonusFound);
-  $('stat-longest').textContent = s.longestWord || '—';
-  $('stat-best').textContent = s.bestWord ? `${s.bestWord.word} ${s.bestWord.points}` : '—';
-  $('stat-words').textContent = String(s.wordsPlayed);
-  $('history').innerHTML = s.history.length
-    ? s.history.map((h) => `<li>${h.word}<span>${h.points}</span></li>`).join('')
-    : `<li class="empty">Words you feed ${goatName()} show up here.</li>`;
   const danger = game.danger();
   boardEl.style.setProperty('--heat', String(Math.max(0, danger - 0.3) * 1.2));
   goat.setWorried(danger >= 0.75 && !s.gameOver);
@@ -601,12 +596,13 @@ window.addEventListener('keydown', (e) => {
 
 let overlayGen = 0; // bumps whenever the overlay changes, so late network replies don't touch a newer one
 
-function showOverlay(title: string, body: string, actions: { label: string; primary?: boolean; run: () => void }[]) {
+function showOverlay(title: string, body: string, actions: { label: string; primary?: boolean; run: () => void }[], column = false) {
   overlayGen++;
   $('overlay-title').textContent = title;
   $('overlay-body').innerHTML = body;
   const box = $('overlay-actions');
   box.innerHTML = '';
+  box.classList.toggle('menu-actions', column); // the menu: one full-width button per row
   for (const a of actions) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -621,6 +617,7 @@ function showOverlay(title: string, body: string, actions: { label: string; prim
 function hideOverlay() {
   overlayGen++;
   $('overlay').hidden = true;
+  mode.resume?.(); // back to the game from the menu: Blitz's clock carries on
 }
 
 function scoresHtml(m: GameMode, highlight = -1) {
@@ -680,8 +677,8 @@ function waitingHtml(board: ModeId) {
   return n ? `<p class="lb-note">${n} of your scores ${n === 1 ? 'is' : 'are'} waiting to post.</p>` : '';
 }
 
-async function showLeaderboard(m: GameMode) {
-  showOverlay(`${m.name} leaderboard`, '<p class="lb-note">Loading…</p>', [{ label: 'Close', primary: true, run: hideOverlay }]);
+async function showLeaderboard(m: GameMode, back = hideOverlay) {
+  showOverlay(`${m.name} leaderboard`, '<p class="lb-note">Loading…</p>', [{ label: back === hideOverlay ? 'Close' : 'Back', primary: true, run: back }]);
   const gen = overlayGen;
   await flushPending();
   const top = await fetchTop(m.id);
@@ -782,7 +779,7 @@ function wireEntry(m: GameMode, result: GameResult) {
   });
 }
 
-function showHelp() {
+function showHelp(back = hideOverlay) {
   const gem = (k: string) => `<span class="gem-key" style="background:var(--gem-${k})"></span>`;
   showOverlay(
     'How to play',
@@ -796,7 +793,7 @@ function showHelp() {
       <li>Spell the bonus word for extra points. Fill the hay bar to reach the next level.</li>
       ${modes.map((m) => (m.help ? `<li>${m.help}</li>` : '')).join('')}
     </ul>${scoresHtml(mode)}`,
-    [{ label: 'Got it', primary: true, run: hideOverlay }],
+    [{ label: 'Got it', primary: true, run: back }],
   );
 }
 
@@ -821,16 +818,45 @@ function showCredits() {
   );
 }
 
-function confirmNewGame(then?: () => void) {
-  const start = () => {
-    newGame();
-    then?.();
-  };
-  if (game.state.wordsPlayed === 0) return start();
+function confirmNewGame(back = hideOverlay) {
+  if (game.state.wordsPlayed === 0) return newGame();
   showOverlay('Start a new game?', '<p>Your current game will be lost.</p>', [
-    { label: 'Keep playing', run: hideOverlay },
-    { label: 'New game', primary: true, run: start },
+    { label: back === hideOverlay ? 'Keep playing' : 'Back', run: back },
+    { label: 'New game', primary: true, run: newGame },
   ]);
+}
+
+/** The game's stats and recent words, for the menu. */
+function statsHtml() {
+  const s = game.state;
+  const stat = (label: string, value: string) => `<div><span class="label">${label}</span><span class="stat">${value}</span></div>`;
+  const recent = s.history.length
+    ? s.history.map((h) => `<li>${h.word}<span>${h.points}</span></li>`).join('')
+    : `<li class="empty">Words you feed ${goatName()} show up here.</li>`;
+  return `<div class="menu-stats">${stat('Longest', s.longestWord || '—')}${stat('Best word', s.bestWord ? `${s.bestWord.word} ${s.bestWord.points}` : '—')}${stat('Words', String(s.wordsPlayed))}</div>
+    <div class="history-block"><span class="label">Recent words</span><ol class="history">${recent}</ol></div>`;
+}
+
+/** The gear menu, like Adventure's: the stats, then How to play, the leaderboard, New game and Home. Blitz pauses while it's open. */
+function openMenu() {
+  // Not while a word is landing or before Blitz's clock starts (the countdown would run on under the menu).
+  if (busy || game.state.gameOver || !mode.canPlay()) return;
+  mode.pause?.();
+  showMenu();
+}
+function showMenu() {
+  showOverlay(
+    'Menu',
+    statsHtml(),
+    [
+      { label: 'How to play', run: () => showHelp(showMenu) },
+      ...(leaderboardEnabled ? [{ label: 'Leaderboard', run: () => void showLeaderboard(mode, showMenu) }] : []),
+      { label: 'New game', run: () => confirmNewGame(showMenu) },
+      { label: 'Go home', run: showHome },
+      { label: 'Keep playing', primary: true, run: hideOverlay },
+    ],
+    true,
+  );
 }
 
 let toastTimer = 0;
@@ -847,9 +873,8 @@ function toast(text: string) {
 $('btn-feed').addEventListener('click', submit);
 $('btn-clear').addEventListener('click', clearSelection);
 $('btn-scramble').addEventListener('click', confirmScramble);
-$('btn-new').addEventListener('click', () => confirmNewGame());
-$('btn-home').addEventListener('click', showHome);
-$('btn-help').addEventListener('click', showHelp);
+$('btn-menu').innerHTML = gearIcon.replace(/<\?xml[^>]*\?>|<!--[\s\S]*?-->/g, '').trim();
+$('btn-menu').addEventListener('click', openMenu);
 $('overlay').addEventListener('click', (e) => e.target === $('overlay') && !game.state.gameOver && hideOverlay());
 // Refit only when the space really changes (rotation, a resized window), not when browser bars come and go.
 window.addEventListener('resize', () => {

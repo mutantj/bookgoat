@@ -20,6 +20,7 @@ export function createBlitz(host: ModeHost): GameMode {
   let run = 0; // bumps on every start/stop so stale countdown and clock timers do nothing
   let timer = 0;
   let end = 0;
+  let left = 0; // the time left while paused, or 0 when not paused
 
   function renderClock(ms: number) {
     const secs = Math.ceil(Math.max(0, ms) / 1000);
@@ -33,6 +34,24 @@ export function createBlitz(host: ModeHost): GameMode {
     running = false;
     clearInterval(timer);
     $('countdown').hidden = true;
+    left = 0;
+    delete $('app').dataset.paused;
+  }
+
+  function pause() {
+    if (!running) return;
+    left = end - performance.now();
+    running = false;
+    clearInterval(timer);
+    $('app').dataset.paused = '';
+  }
+
+  function resume() {
+    if (!left) return;
+    const ms = left;
+    left = 0;
+    delete $('app').dataset.paused;
+    startClock(run, ms);
   }
 
   /** A fresh board with a full clock, waiting for the countdown. */
@@ -57,14 +76,14 @@ export function createBlitz(host: ModeHost): GameMode {
         if (r !== run) return;
         box.hidden = false;
         box.innerHTML = `<span>${text}</span>`;
-        if (i === steps.length - 1) startClock(r);
+        if (i === steps.length - 1) startClock(r, BLITZ.seconds * 1000);
       }, i * 700),
     );
     window.setTimeout(() => r === run && (box.hidden = true), steps.length * 700);
   }
 
-  function startClock(r: number) {
-    end = performance.now() + BLITZ.seconds * 1000;
+  function startClock(r: number, ms: number) {
+    end = performance.now() + ms;
     running = true;
     timer = window.setInterval(() => {
       if (r !== run) return;
@@ -96,6 +115,8 @@ export function createBlitz(host: ModeHost): GameMode {
     restart: setup,
     begin: countIn,
     stop,
+    pause,
+    resume,
     canPlay: () => running,
     save() {}, // a round is over in a minute
     afterTurn(res) {

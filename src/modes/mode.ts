@@ -41,6 +41,10 @@ export interface GameMode {
   begin(): void;
   /** Stop any timers: leaving the mode, or the game is over. */
   stop(): void;
+  /** Hold the clock while the menu is open (Blitz), hiding the board so pausing can't be used to look for words. */
+  pause?(): void;
+  /** Carry on after pause(). */
+  resume?(): void;
   /** False while the mode is holding the board, e.g. before Blitz's clock starts. */
   canPlay(): boolean;
   /** Save the game in progress, or clear the save with null. */
