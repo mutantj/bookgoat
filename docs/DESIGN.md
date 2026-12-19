@@ -16,7 +16,7 @@ There are three modes: **Classic**, **Blitz** and **Adventure**. Adventure is be
   - Fires get more likely as the level goes up, and the board can hold 1 fire plus 1 more every 3 levels.
 - **Levels:** fill the hay bar to reach the next level; the target grows each level. Each level has a **bonus word** worth extra points.
 - The game is saved after every word, so Classic can be continued later. High scores are kept on the device.
-- **One screen, like Adventure:** the top bar (score, level, hay bar) ends in a gear button. Its menu shows the game's longest word, best word, words played and recent words, then **How to play**, **Leaderboard** (when the online boards are on), **New game**, **Go home** and **Keep playing**. Cards opened from the menu go back to it.
+- **One screen, like Adventure:** the top bar has the score (and Blitz's clock) with a gear button at the end, and the level, its points and the hay bar in a row under it. Its menu shows the game's longest word, best word, words played and recent words, then **How to play**, **Leaderboard** (when the online boards are on), **New game**, **Go home** and **Keep playing**. Cards opened from the menu go back to it.
 
 ## Blitz
 

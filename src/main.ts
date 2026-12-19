@@ -76,8 +76,8 @@ function fitBoard() {
   fitted = { w: window.innerWidth, h: stableHeight() };
   const wide = window.innerWidth >= 900;
   const availW = wide ? 560 : boardEl.parentElement!.clientWidth;
-  // On phones keep the whole game on one screen: subtract the HUD, goat and controls.
-  const reserved = wide ? 200 : 330;
+  // On phones keep the whole game on one screen: subtract the HUD (two rows), goat and controls.
+  const reserved = wide ? 230 : 360;
   const availH = Math.max(fitted.h - reserved, 300);
   cell = Math.floor(Math.max(36, Math.min(availW / RULES.cols, availH / (RULES.rows + 0.5), 78)));
   document.documentElement.style.setProperty('--s', `${cell}px`);
